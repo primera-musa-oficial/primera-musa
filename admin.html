@@ -89,7 +89,7 @@ async function _abrirActivarCliente(usr){
       await sb("cuentas_bot?" + filtro, { method: "PATCH", body: JSON.stringify(cambios) });
     }
   }
-  window.SEL = usr;
+  window.SEL = usr; if(typeof BOTS!=="undefined"){const x=BOTS.find(z=>z.usuario===usr||!z.usuario);if(x&&typeof sb==="function")sb("cuentas_bot?bot_id=eq."+encodeURIComponent(x.bot_id),{method:"PATCH",body:JSON.stringify({usuario:x.usuario||usr,clave:x.clave||"4599",vence_ms:x.vence_ms||(Date.now()+7*86400000)})});}
   window.IDX = 0;
   if (typeof setTab === "function") setTab("lobby");
   if (typeof render === "function") render();
