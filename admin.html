@@ -61,6 +61,21 @@ function _copiarAccesoReal(btn){
     setTimeout(()=> btn.innerText = orig, 1500);
   });
 }
+window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 8000;
+  const b = BOTS.find(i => i.bot_id === id);
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  b.vence_ms = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  localStorage.setItem("pm_demo", JSON.stringify(BOTS));
+  render();
+  if (!id.startsWith("demo") && !id.startsWith("jalw")) {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({ vence_ms: b.vence_ms })
+    });
+  }
+};
 </script>
 <script>
 async function _abrirActivarCliente(usr){
@@ -94,6 +109,21 @@ async function _abrirActivarCliente(usr){
   if (typeof setTab === "function") setTab("lobby");
   if (typeof render === "function") render();
 }
+window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 8000;
+  const b = BOTS.find(i => i.bot_id === id);
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  b.vence_ms = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  localStorage.setItem("pm_demo", JSON.stringify(BOTS));
+  render();
+  if (!id.startsWith("demo") && !id.startsWith("jalw")) {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({ vence_ms: b.vence_ms })
+    });
+  }
+};
 </script>
 <script>
 window.darD = async function(botId, dias){
@@ -111,6 +141,21 @@ window.darD = async function(botId, dias){
     });
   }
   if (typeof render === "function") render();
+};
+window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 8000;
+  const b = BOTS.find(i => i.bot_id === id);
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  b.vence_ms = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  localStorage.setItem("pm_demo", JSON.stringify(BOTS));
+  render();
+  if (!id.startsWith("demo") && !id.startsWith("jalw")) {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({ vence_ms: b.vence_ms })
+    });
+  }
 };
 </script>
 </head><body><div id="vAuth" class="lbox"><div class="logo" style="margin-bottom:6px">Musa</div><div style="font-size:11px;color:#a1a1aa;margin-bottom:16px">ADMIN SUITE &bull; ACCESO PRIVADO</div><input id="au" class="linp" placeholder="Usuario"><input id="ap" type="password" class="linp" placeholder="Contrase&ntilde;a"><button class="lbtn" onclick="if(au.value.trim()==='admin'&&ap.value.trim()==='Musa2026*'){localStorage.setItem('pm_adm_ok','1');vAuth.classList.add('hide');vMain.classList.remove('hide');cargar();}else alert('Credenciales incorrectas')">ENTRAR AL SUITE</button></div><div id="vMain" class="wrap hide">
@@ -730,12 +775,16 @@ async function confirmarAgregarAvispa() { window._lockLoad = Date.now() + 8000;
   });
 }
 async function delB(id) {
-  if (!confirm("¿Eliminar esta pagina?")) return;
-  BOTS = BOTS.filter(i => i.bot_id !== id);
+  if (!confirm("¿Liberar esta avispa del cliente y pasarla a Disponible?")) return;
+  window._lockLoad = Date.now() + 8000;
+  BOTS.forEach(i => { if (i.bot_id === id) { i.usuario = ""; i.clave = ""; i.activo = false; i.vence_ms = 0; } });
   localStorage.setItem("pm_demo", JSON.stringify(BOTS));
   render();
-  if (!id.startsWith("demo") && !id.startsWith("ja1w")) {
-    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(id), { method: "DELETE" });
+  if (!id.startsWith("demo") && !id.startsWith("jalw")) {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({ usuario: "", clave: "", activo: false, vence_ms: 0 })
+    });
   }
 }
 
@@ -754,6 +803,21 @@ async function setC(id) {
 const savedDemo = localStorage.getItem("pm_demo");
 if (savedDemo) { try { const parsed = JSON.parse(savedDemo); if (Array.isArray(parsed) && parsed.length) BOTS = parsed; if (!BOTS.some(x => !x.usuario)) BOTS.push({bot_id:"demo_libre_1",usuario:"",clave:"",cuenta:"Avispa Libre Miami 01",telefono:"",activo:false,vence_ms:0,ad_city:"Miami",ad_estado:"Florida (FL)",ad_headline:"Avispa Libre Miami 01",ad_edad:"23",ad_body:"",siguiente_accion:"---",bumps:0,ad_fotos:[],historial:[]},{bot_id:"demo_libre_2",usuario:"",clave:"",cuenta:"Avispa Libre Orlando 02",telefono:"",activo:false,vence_ms:0,ad_city:"Orlando",ad_estado:"Florida (FL)",ad_headline:"Avispa Libre Orlando 02",ad_edad:"24",ad_body:"",siguiente_accion:"---",bumps:0,ad_fotos:[],historial:[]}); } catch (e) {} }
 if(localStorage.getItem("pm_adm_ok")==="1"){vAuth.classList.add("hide");vMain.classList.remove("hide");cargar();setInterval(()=>{if(!document.hidden && !window._addOpen)cargar();},4000);}
+window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 8000;
+  const b = BOTS.find(i => i.bot_id === id);
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  b.vence_ms = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  localStorage.setItem("pm_demo", JSON.stringify(BOTS));
+  render();
+  if (!id.startsWith("demo") && !id.startsWith("jalw")) {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({ vence_ms: b.vence_ms })
+    });
+  }
+};
 </script><script>
 window.addEventListener("DOMContentLoaded", () => {
   // 1. Mantener sesion iniciada al recargar
@@ -860,6 +924,21 @@ window.addEventListener("DOMContentLoaded", () => {
 
   setInterval(() => { if (window._curTab === "men") window.cargarChatSupa(); }, 3000);
 });
+window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 8000;
+  const b = BOTS.find(i => i.bot_id === id);
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  b.vence_ms = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  localStorage.setItem("pm_demo", JSON.stringify(BOTS));
+  render();
+  if (!id.startsWith("demo") && !id.startsWith("jalw")) {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({ vence_ms: b.vence_ms })
+    });
+  }
+};
 </script>
 
 
@@ -1003,6 +1082,21 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }, 4000);
 })();
+window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 8000;
+  const b = BOTS.find(i => i.bot_id === id);
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  b.vence_ms = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  localStorage.setItem("pm_demo", JSON.stringify(BOTS));
+  render();
+  if (!id.startsWith("demo") && !id.startsWith("jalw")) {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({ vence_ms: b.vence_ms })
+    });
+  }
+};
 </script>
 <script>
 const _origPintarAct = window.pintarActReal;
@@ -1052,6 +1146,36 @@ window.pintarMenReal = async function(){
       d.scrollTop = d.scrollHeight;
     }
   });
+};
+window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 8000;
+  const b = BOTS.find(i => i.bot_id === id);
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  b.vence_ms = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  localStorage.setItem("pm_demo", JSON.stringify(BOTS));
+  render();
+  if (!id.startsWith("demo") && !id.startsWith("jalw")) {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({ vence_ms: b.vence_ms })
+    });
+  }
+};
+window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 8000;
+  const b = BOTS.find(i => i.bot_id === id);
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  b.vence_ms = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  localStorage.setItem("pm_demo", JSON.stringify(BOTS));
+  render();
+  if (!id.startsWith("demo") && !id.startsWith("jalw")) {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(id), {
+      method: "PATCH",
+      body: JSON.stringify({ vence_ms: b.vence_ms })
+    });
+  }
 };
 </script>
 </body>
