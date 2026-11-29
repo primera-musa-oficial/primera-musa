@@ -201,7 +201,7 @@ function fmtT(ms) {
   return d + "d " + h + "h";
 }
 
-async function cargar() {
+async function cargar() { if (window._lockLoad && Date.now() < window._lockLoad) return;
   try {
     const [r1, r2] = await Promise.all([sb("cuentas_bot?select=*"), sb("solicitudes?select=*")]);
     const b = await r1.json();
@@ -216,7 +216,7 @@ async function cargar() {
     }
     render();
   } catch (e) {}
-}function render() { if ((window._pausaSelect && Date.now() < window._pausaSelect) || (document.activeElement && ["SELECT","INPUT","TEXTAREA"].includes(document.activeElement.tagName))) return;
+}function render(){ if(window._addOpen && !window._forceAddRender) return;  if ((window._pausaSelect && Date.now() < window._pausaSelect) || (document.activeElement && ["SELECT","INPUT","TEXTAREA"].includes(document.activeElement.tagName))) return;
   const now = Date.now(), g = {}; let viv = 0, pau = 0, blo = 0;
   BOTS.forEach(b => {
     const vc = b.vence_ms > 0 && now >= b.vence_ms;
@@ -234,7 +234,7 @@ async function cargar() {
   if (SEL && g[SEL]) {
     const arr = g[SEL], b0 = arr.at(IDX) || arr.at(0), actN = arr.filter(x => x.activo && !(x.vence_ms > 0 && now >= x.vence_ms)).length;
     boxColmena.classList.remove("hide"); boxDetalle.classList.remove("hide");
-    boxColmena.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:15px">&#128029; Colmena de ${SEL}</b><div style="font-size:11px;color:#71717a;margin-top:2px">${arr.length} bots &bull; <span style="color:#4ade80">${actN} activos</span></div></div><div style="display:flex;gap:6px"><button class="mbtn" style="background:#be185d;color:#fff;padding:6px 12px" onclick="window._addOpen=!window._addOpen;render()">+ Agregar Avispa</button><button class="fbtn" onclick="SEL=null;render()">&#10005; Cerrar colmena</button></div></div>${window._addOpen ? renderBoxAdd() : ""}<div class="bgrid">` + arr.map((b, i) => {
+    boxColmena.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:15px">&#128029; Colmena de ${SEL}</b><div style="font-size:11px;color:#71717a;margin-top:2px">${arr.length} bots &bull; <span style="color:#4ade80">${actN} activos</span></div></div><div style="display:flex;gap:6px"><button class="mbtn" style="background:#be185d;color:#fff;padding:6px 12px" type="button" onclick="event.stopPropagation();window._addOpen=!window._addOpen;window._lockLoad=Date.now()+30000;window._forceAddRender=true;render();window._forceAddRender=false;">+ Agregar Avispa</button><button class="fbtn" onclick="SEL=null;render()">&#10005; Cerrar colmena</button></div></div>${window._addOpen ? renderBoxAdd() : ""}<div class="bgrid">` + arr.map((b, i) => {
       const vc = b.vence_ms > 0 && now >= b.vence_ms, ac = !!b.activo && !vc, dotC = vc ? "#f43f5e" : (ac ? "#4ade80" : "#facc15");
       return `<div class="bcard" style="border-color:${IDX === i ? '#f43f5e' : '#2e283b'}" onclick="IDX=${i};render()"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;gap:8px;align-items:center"><span style="background:#272230;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:900;color:#d4d4d8">0${i + 1}</span><div><div style="display:flex;align-items:center;gap:5px"><span style="width:7px;height:7px;border-radius:50%;background:${dotC};display:inline-block"></span><b style="font-size:12.5px;color:#fff">${b.ad_headline || b.cuenta || b.bot_id}</b></div><div style="font-size:11px;color:#71717a;margin-top:2px">${b.ad_city || ""}, ${b.ad_estado || ""}</div></div></div><span style="font-size:16px">&#129302;</span></div><div style="display:flex;justify-content:space-between;font-size:11px;margin:12px 0 10px"><span style="color:${ac ? '#4ade80' : '#71717a'}">${ac ? '&#9679; ' + (b.siguiente_accion || 'Sincronizando datos...') : '---'}</span><b style="color:#34d399">${fmtT(b.vence_ms)}</b></div><div style="display:flex;gap:6px" ><button class="mbtn" style="background:#14532d;color:#4ade80" onclick="darD('${b.bot_id}',1)">+1d</button><button class="mbtn" style="background:#1e3a8a;color:#93c5fd" onclick="event.stopPropagation();tog('${b.bot_id}')">${ac ? '&#9208;' : '&#9654;'}</button><button class="mbtn" style="background:#7f1d1d;color:#fca5a5" onclick="delB('${b.bot_id}')">&#9940;</button><button class="mbtn" style="background:#064e3b;color:#34d399" onclick="window.open('https://wa.me('${b.telefono || ''}').replace(/\\D/g,''))">WA</button></div></div>`;
     }).join("") + `</div>`;    const fechaV = b0.vence_ms > 0 ? new Date(Number(b0.vence_ms)).toLocaleDateString() : "-";
@@ -325,7 +325,7 @@ window._credSol = JSON.parse(localStorage.getItem("pm_cred_sol")||"{}"); window.
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${imgs || "<span style='font-size:11px;color:#71717a'>Fotos para descargar apareceran aqui</span>"}</div>
       <div style="background:#1c1626;border:1px solid #3f283c;border-radius:12px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
-          <select onmousedown="window._pausaSelect=Date.now()+15000" onfocus="window._pausaSelect=Date.now()+15000" onchange="window._pausaSelect=Date.now()+8000;window._selAvispa=window._selAvispa||{};window._selAvispa[this.id||0]=this.value;" onchange="SOLS[${idx}].avispa_id=this.value" style="background:#0e0b14;border:1px solid #4c1d3d;color:#fff;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700">${optsAvispas}</select>
+          <select onmousedown="window._pausaSelect=Date.now()+15000" onfocus="window._pausaSelect=Date.now()+15000" onchange="window._selAvispaId=this.value;" onchange="SOLS[${idx}].avispa_id=this.value" style="background:#0e0b14;border:1px solid #4c1d3d;color:#fff;padding:8px 10px;border-radius:8px;font-size:12px;font-weight:700">${optsAvispas}</select>
           <div style="display:flex;gap:4px">
             <button class="mbtn" style="padding:8px 10px;background:${dSel==='1'?'#eab308':'#272230'};color:${dSel==='1'?'#090d16':'#e4e4e7'}" onclick="SOLS[${idx}].renta='1';renderSol()">1 D&iacute;a</button>
             <button class="mbtn" style="padding:8px 10px;background:${dSel==='7'?'#eab308':'#272230'};color:${dSel==='7'?'#090d16':'#e4e4e7'}" onclick="SOLS[${idx}].renta='7';renderSol()">7 D&iacute;as</button>
@@ -638,28 +638,33 @@ function renderAct() {
 }
 
 function renderBoxAdd() {
-  const libres = BOTS.filter(b => !(b.usuario||"").trim() || Number(b.vence_ms||0) <= Date.now());
-  const opts = `<option value="">-- Selecciona Avispa Disponible (${libres.length}) --</option>` + libres.map((b, i) => `<option value="${b.bot_id}">&#128029; Avispa Libre 0${i+1}: ${b.ad_headline || b.cuenta || b.bot_id} (${b.ad_city || ''})</option>`).join("");
-  const d = window._addDias || "7";
+  const libres = BOTS.filter(b => !(b.usuario || "").trim() || Number(b.vence_ms || 0) <= Date.now());
+  const curSel = window._selAvispaId || (libres.at(0) ? libres.at(0).bot_id : "");
+  window._selAvispaId = curSel;
+  const opts = libres.length
+    ? libres.map((b, i) => `<option value="${b.bot_id}" ${b.bot_id === curSel ? "selected" : ""}>&#128029; Avispa Libre 0${i + 1}: ${b.ad_headline || b.cuenta || b.bot_id} (${b.ad_city || ""})</option>`).join("")
+    : `<option value="">-- Sin Avispas Libres --</option>`;
+  const d = String(window._addDias || "7");
+  const stBtn = (val) => `padding:7px 10px;cursor:pointer;background:${d === val ? "#eab308" : "#272230"};color:${d === val ? "#090d16" : "#e4e4e7"};font-weight:700;`;
   return `<div style="background:#1c1626;border:1px solid #be185d;border-radius:12px;padding:12px;margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between">
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
       <b style="font-size:12px;color:#fda4af">Sumar Avispa a @${SEL}:</b>
-      <select onmousedown="window._pausaSelect=Date.now()+15000" onfocus="window._pausaSelect=Date.now()+15000" onchange="window._pausaSelect=Date.now()+8000;window._selAvispa=window._selAvispa||{};window._selAvispa[this.id||0]=this.value;" id="selAvispaAdd" style="background:#0e0b14;border:1px solid #4c1d3d;color:#fff;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:700">${opts}</select>
+      <select id="selAvispaAdd" onchange="window._selAvispaId=this.value;" style="background:#0e0b14;border:1px solid #4c1d3d;color:#fff;padding:7px;border-radius:8px;font-size:12px;font-weight:700">${opts}</select>
       <div style="display:flex;gap:4px">
-        <button class="mbtn" style="padding:7px 10px;background:${d==='1'?'#eab308':'#272230'};color:${d==='1'?'#090d16':'#e4e4e7'}" onclick="window._addDias='1';render()">1 D&iacute;a</button>
-        <button class="mbtn" style="padding:7px 10px;background:${d==='7'?'#eab308':'#272230'};color:${d==='7'?'#090d16':'#e4e4e7'}" onclick="window._addDias='7';render()">7 D&iacute;as</button>
-        <button class="mbtn" style="padding:7px 10px;background:${d==='30'?'#eab308':'#272230'};color:${d==='30'?'#090d16':'#e4e4e7'}" onclick="window._addDias='30';render()">1 Mes</button>
+        <button type="button" class="mbtn" style="${stBtn('1')}" onclick="window._addDias='1';window._forceAddRender=true;render();window._forceAddRender=false;">1 D&iacute;a</button>
+        <button type="button" class="mbtn" style="${stBtn('7')}" onclick="window._addDias='7';window._forceAddRender=true;render();window._forceAddRender=false;">7 D&iacute;as</button>
+        <button type="button" class="mbtn" style="${stBtn('30')}" onclick="window._addDias='30';window._forceAddRender=true;render();window._forceAddRender=false;">1 Mes</button>
       </div>
     </div>
     <div style="display:flex;gap:6px">
-      <button class="mbtn" style="background:#16a34a;color:#fff;padding:8px 14px" onclick="confirmarAgregarAvispa()">Confirmar y Asignar</button>
-      <button class="mbtn" style="background:#272230;color:#a1a1aa;padding:8px 12px" onclick="window._addOpen=false;render()">Cancelar</button>
+      <button type="button" class="mbtn" style="background:#16a34a;color:#fff;padding:8px 14px;cursor:pointer;font-weight:700" onclick="confirmarAgregarAvispa()">Confirmar y Asignar</button>
+      <button type="button" class="mbtn" style="background:#272230;color:#a1a1aa;padding:8px 12px;cursor:pointer" onclick="window._addOpen=false;window._lockLoad=0;render()">Cancelar</button>
     </div>
   </div>`;
 }
 
-async function confirmarAgregarAvispa() {
-  const id = document.getElementById("selAvispaAdd")?.value;
+async function confirmarAgregarAvispa() { window._lockLoad = Date.now() + 8000;
+  const id = document.getElementById("selAvispaAdd")?.value || window._selAvispaId;
   if (!id) return alert("Primero selecciona una Avispa disponible de la lista.");
   const bNew = BOTS.find(x => x.bot_id === id);
   if (!bNew) return;
@@ -683,14 +688,19 @@ async function confirmarAgregarAvispa() {
   render();
 
   if (!bNew.bot_id.startsWith("demo") && !bNew.bot_id.startsWith("ja1w")) {
-    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bNew.bot_id), {
+    const resp = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bNew.bot_id), {
       method: "PATCH",
       body: JSON.stringify({
-        usuario: bNew.usuario, clave: bNew.clave, telefono: bNew.telefono,
-        vence_ms: bNew.vence_ms, activo: true, cmd_id: String(Date.now()),
-        cmd_action: "RESUME", historial: bNew.historial.slice(0, 50), updated_at: Date.now()
+        usuario: bNew.usuario,
+        clave: bNew.clave,
+        vence_ms: bNew.vence_ms,
+        activo: true
       })
     });
+    if (resp && !resp.ok) {
+      const errTxt = await resp.text().catch(() => resp.status);
+      alert("Error guardando en Supabase: " + errTxt);
+    }
   }
 }async function tog(id) {
   window._lockLoad = Date.now() + 6000;
@@ -743,7 +753,7 @@ async function setC(id) {
 
 const savedDemo = localStorage.getItem("pm_demo");
 if (savedDemo) { try { const parsed = JSON.parse(savedDemo); if (Array.isArray(parsed) && parsed.length) BOTS = parsed; if (!BOTS.some(x => !x.usuario)) BOTS.push({bot_id:"demo_libre_1",usuario:"",clave:"",cuenta:"Avispa Libre Miami 01",telefono:"",activo:false,vence_ms:0,ad_city:"Miami",ad_estado:"Florida (FL)",ad_headline:"Avispa Libre Miami 01",ad_edad:"23",ad_body:"",siguiente_accion:"---",bumps:0,ad_fotos:[],historial:[]},{bot_id:"demo_libre_2",usuario:"",clave:"",cuenta:"Avispa Libre Orlando 02",telefono:"",activo:false,vence_ms:0,ad_city:"Orlando",ad_estado:"Florida (FL)",ad_headline:"Avispa Libre Orlando 02",ad_edad:"24",ad_body:"",siguiente_accion:"---",bumps:0,ad_fotos:[],historial:[]}); } catch (e) {} }
-if(localStorage.getItem("pm_adm_ok")==="1"){vAuth.classList.add("hide");vMain.classList.remove("hide");cargar();setInterval(()=>{if(!document.hidden)cargar();},4000);}
+if(localStorage.getItem("pm_adm_ok")==="1"){vAuth.classList.add("hide");vMain.classList.remove("hide");cargar();setInterval(()=>{if(!document.hidden && !window._addOpen)cargar();},4000);}
 </script><script>
 window.addEventListener("DOMContentLoaded", () => {
   // 1. Mantener sesion iniciada al recargar
