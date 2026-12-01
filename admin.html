@@ -248,7 +248,7 @@ function fmtT(ms) {
 
 async function cargar() { if (window._lockLoad && Date.now() < window._lockLoad) return;
   try {
-    const [r1, r2] = await Promise.all([sb("cuentas_bot?select=*"), sb("solicitudes?select=*")]);
+    const [r1, r2] = await Promise.all([sb("cuentas_bot?select=bot_id,usuario,clave,activo,vence_ms,paso,bumps,next_ms,estado,ad_headline,ad_body,ad_edad,ad_estado,ad_city,ad_location,telefono,cuenta,historial,updated_at"), sb("solicitudes?select=*")]);
     const b = await r1.json();
     const s = await r2.json();
     if (Array.isArray(b) && b.length > 0) {
