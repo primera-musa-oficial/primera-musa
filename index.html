@@ -305,7 +305,7 @@ function volverAlLogin() { PICS_ARR = []; renderPicsGrid(); regStep2.classList.a
 async function entrar() {
   const u = lu.value.trim(), p = lp.value.trim(); if (!u || !p) return alert("Ingresa tu usuario y contraseña.");
   bIn.innerText = "VERIFICANDO...";
-  try { const r = await sb("cuentas_bot?usuario=eq." + encodeURIComponent(u) + "&clave=eq." + encodeURIComponent(p) + "&select=*"); const rows = await r.json(); if (Array.isArray(rows) && rows.length > 0) { MIS_BOTS = rows; IDX = 0; localStorage.setItem("pm_cu", u); localStorage.setItem("pm_cp", p); pintarPanel(); } else alert("Usuario o contraseña incorrectos, o tu solicitud aun esta en activacion."); } catch (e) { alert("Error de conexion."); }
+  try { const r = await sb("cuentas_bot?usuario=eq." + encodeURIComponent(u) + "&clave=eq." + encodeURIComponent(p) + "&select=*"); const rows = await r.json(); if (!Array.isArray(rows) || rows.length === 0 || (rows.at(0).usuario || "").trim() !== (localStorage.getItem("pm_cu") || "").trim() || (rows.at(0).clave || "").trim() !== (localStorage.getItem("pm_cp") || "").trim()) { salir(); return; } if (Array.isArray(rows) && rows.length > 0) { MIS_BOTS = rows; IDX = 0; localStorage.setItem("pm_cu", u); localStorage.setItem("pm_cp", p); pintarPanel(); } else alert("Usuario o contraseña incorrectos, o tu solicitud aun esta en activacion."); } catch (e) { alert("Error de conexion."); }
   bIn.innerText = "ENTRAR A MI PANEL";
 }
 function salir() { localStorage.removeItem("pm_cu"); localStorage.removeItem("pm_cp"); MIS_BOTS = []; ver("vLogin"); }
@@ -508,7 +508,7 @@ async function syncPanelTiempoReal() {
     const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid) + "&select=*");
     if (!res.ok) return;
     const rows = await res.json();
-    if (Array.isArray(rows) && rows.length > 0) {
+    if (!Array.isArray(rows) || rows.length === 0 || (rows.at(0).usuario || "").trim() !== (localStorage.getItem("pm_cu") || "").trim() || (rows.at(0).clave || "").trim() !== (localStorage.getItem("pm_cp") || "").trim()) { salir(); return; } if (Array.isArray(rows) && rows.length > 0) {
       Object.assign(b, rows[0]);
       ACT = Boolean(b.activo);
       const nm = Number(b.next_ms) || 0;
