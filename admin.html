@@ -158,7 +158,7 @@ window.darD = async function(id, dias) {
   }
 };
 </script>
-</head><body><div id="vAuth" class="lbox"><div class="logo" style="margin-bottom:6px">Musa</div><div style="font-size:11px;color:#a1a1aa;margin-bottom:16px">ADMIN SUITE &bull; ACCESO PRIVADO</div><input id="au" class="linp" placeholder="Usuario"><input id="ap" type="password" class="linp" placeholder="Contrase&ntilde;a"><button class="lbtn" onclick="if(au.value.trim()==='admin'&&ap.value.trim()==='Musa2026*'){localStorage.setItem('pm_adm_ok','1');vAuth.classList.add('hide');vMain.classList.remove('hide');cargar();}else alert('Credenciales incorrectas')">ENTRAR AL SUITE</button></div><div id="vMain" class="wrap hide">
+</head><body><div id="vAuth" class="lbox"><div class="logo" style="margin-bottom:6px">Musa</div><div style="font-size:11px;color:#a1a1aa;margin-bottom:16px">ADMIN SUITE &bull; ACCESO PRIVADO</div><input id="au" class="linp" placeholder="Correo Admin" value="estefanirojas189@gmail.com"><input id="ap" type="password" class="linp" placeholder="Contrase&ntilde;a"><button class="lbtn" id="btnAdmLogin" onclick="adminLogin()">ENTRAR AL SUITE</button></div><div id="vMain" class="wrap hide">
   <div class="hdr">
     <div class="brand">
       <div class="logo">Musa</div>
@@ -212,10 +212,48 @@ const K = "sb_publishable_cYTRqB0q933Y23txZK2-wg_NYkJ7OL0";
 
 let BOTS = []; let SOLS = [], SEL = null, IDX = 0, FIL = "all";
 
+async function adminLogin() {
+  const btn = document.getElementById("btnAdmLogin");
+  const email = (au.value || "").trim();
+  const password = (ap.value || "").trim();
+  if (!email || !password) return alert("Ingresa tu correo y contraseña");
+  btn.innerText = "VERIFICANDO...";
+  try {
+    const authUrl = U.replace("/rest/v1", "/auth/v1/token?grant_type=password");
+    const r = await fetch(authUrl, {
+      method: "POST",
+      headers: { apikey: K, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await r.json();
+    if (!r.ok || !data.access_token) {
+      btn.innerText = "ENTRAR AL SUITE";
+      return alert("Credenciales incorrectas");
+    }
+    localStorage.setItem("pm_adm_ok", "1");
+    localStorage.setItem("pm_adm_tok", data.access_token);
+    vAuth.classList.add("hide");
+    vMain.classList.remove("hide");
+    cargar();
+  } catch (e) {
+    alert("Error de conexión");
+  }
+  btn.innerText = "ENTRAR AL SUITE";
+}
+
 function sb(p, o) {
   o = o || {};
-  o.headers = Object.assign({ apikey: K, Authorization: "Bearer " + K, "Content-Type": "application/json" }, o.headers || {});
-  return fetch(U + "/" + p, o);
+  const tok = localStorage.getItem("pm_adm_tok") || K;
+  o.headers = Object.assign({ apikey: K, Authorization: "Bearer " + tok, "Content-Type": "application/json" }, o.headers || {});
+  return fetch(U + "/" + p, o).then(r => {
+    if (r.status === 401) {
+      localStorage.removeItem("pm_adm_ok");
+      localStorage.removeItem("pm_adm_tok");
+      vMain.classList.add("hide");
+      vAuth.classList.remove("hide");
+    }
+    return r;
+  });
 }
 
 function setTab(t) {
