@@ -919,7 +919,7 @@ window.vRenderLive = function(raw){
   try{
     const d = JSON.parse(raw);
     const rawU = (d.imgs||[]).filter(u => u && typeof u === "string" && !/\/public\/|\/resources\/|comic|meme|oh|fuck|banner|assets|static/i.test(u)); const cleanU = rawU.length > 2 ? rawU.slice(0, -1) : rawU;
-    const imgs = cleanU.map(u => `<img src="${u}" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #e2e8f0">`).join("");
+    const localF = (typeof window.vipGetBotFotos==="function") ? window.vipGetBotFotos(b) : cleanU; const imgs = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">` + localF.map(u=>`<img src="${u}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:block">`).join("") + `</div>`;
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
         <span style="background:#dcfce7;color:#15803d;font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px">● PUBLICADO EN MEGAPERSONALS</span>
@@ -977,7 +977,7 @@ window.vCap = async function(){
       <button type="button" onclick="document.getElementById('vipLiveModal').style.display='none'" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:99px;padding:4px 11px;cursor:pointer;font-weight:900">✕</button>
     </div>
     <div id="vipLiveSt" style="font-size:12px;color:#e2e8f0;margin-bottom:10px;text-align:center">Conectando en vivo...</div>
-    <div id="vipLiveBody" style="display:none;max-height:65vh;overflow-y:auto;text-align:left;background:#fff;color:#0f172a;border-radius:16px;padding:14px;border:1.5px solid #fbbf24"></div>
+    <div id="vipLiveBody" style="display:none;min-height:360px;max-height:68vh;overflow-y:auto;text-align:left;background:#fff;color:#0f172a;border-radius:16px;padding:14px;border:1.5px solid #fbbf24"></div>
     <button type="button" id="vipLiveRetry" style="width:100%;margin-top:12px;padding:11px;border:none;border-radius:12px;background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#0f172a;font-weight:900;font-size:12px;cursor:pointer">🔄 Actualizar Vista Ahora</button>
   </div>
 </div>
@@ -1012,7 +1012,7 @@ async function abrirCapturaDirecta(){
         b.live_shot = rw[0].live_shot;
         const d = JSON.parse(rw[0].live_shot);
         const rawU = (d.imgs||[]).filter(u => u && typeof u === "string" && !/\/public\/|\/resources\/|comic|meme|oh|fuck|banner|assets|static/i.test(u)); const cleanU = rawU.length > 2 ? rawU.slice(0, -1) : rawU;
-        const imgs = cleanU.map(u => `<img src="${u}" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #e2e8f0">`).join("");
+        const localF = (typeof window.vipGetBotFotos==="function") ? window.vipGetBotFotos(b) : cleanU; const imgs = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">` + localF.map(u=>`<img src="${u}" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:block">`).join("") + `</div>`;
         box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="background:#dcfce7;color:#15803d;font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px">● PUBLICADO EN MEGAPERSONALS</span><span style="font-size:10px;color:#64748b">${d.pubTime ? "Publicado: " + d.pubTime : "En vivo"}</span></div><div style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:6px">${d.title||"Anuncio Activo"}</div><div style="font-size:12px;color:#334155;line-height:1.45;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0">${d.snippet||""}</div>${imgs}`;
         box.style.display = "block";
         st.innerHTML = "<span style='color:#4ade80;font-weight:800'>● Vista real recibida en vivo</span>";
