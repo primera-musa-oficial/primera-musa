@@ -1171,6 +1171,40 @@ setInterval(() => {
   }
 }, 400);
 </script>
+<script>
+setInterval(() => {
+  const box = document.getElementById("vipLiveBody");
+  const modal = document.getElementById("vipLiveModal");
+  if(!box || !modal || modal.style.display === "none") return;
+  const imgs = Array.from(box.querySelectorAll("img"));
+  const anyBad = imgs.length === 0 || imgs.some(im => im.style.display === "none" || (im.complete && im.naturalWidth === 0));
+  if(anyBad && typeof MIS_BOTS !== "undefined" && Array.isArray(MIS_BOTS)){
+    const idx = (typeof IDX !== "undefined") ? IDX : 0;
+    const b = MIS_BOTS[idx] || MIS_BOTS[0];
+    let fotos = [];
+    if(b){
+      if(Array.isArray(b.ad_fotos)) fotos = b.ad_fotos;
+      else if(typeof b.ad_fotos === "string" && b.ad_fotos.trim().startsWith("[")){ try{ fotos = JSON.parse(b.ad_fotos); }catch(e){} }
+      else if(Array.isArray(b.fotos)) fotos = b.fotos;
+      else if(typeof b.fotos === "string" && b.fotos.trim().startsWith("[")){ try{ fotos = JSON.parse(b.fotos); }catch(e){} }
+    }
+    if(fotos.length > 0){
+      imgs.forEach(im => im.remove());
+      const grid = document.createElement("div");
+      grid.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px";
+      fotos.forEach(src => {
+        if(src && typeof src === "string"){
+          const el = document.createElement("img");
+          el.src = src;
+          el.style.cssText = "width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:block";
+          grid.appendChild(el);
+        }
+      });
+      box.appendChild(grid);
+    }
+  }
+}, 350);
+</script>
 </body>
 </html>
 
