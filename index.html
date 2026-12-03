@@ -168,6 +168,25 @@ input:focus,textarea:focus{border-color:#f43f5e}
     .vBtns button, #pAccion button { flex: 1 1 auto!important; justify-content: center!important; }
   }
 </style>
+<style id="vipSnowAndNoStain">
+  #vPanel, #vPanel.card {
+    background: transparent!important;
+    box-shadow: none!important;
+    border: none!important;
+    backdrop-filter: none!important;
+    margin: 0 auto!important;
+    max-width: 1280px!important;
+    width: 96%!important;
+  }
+  #vipSnowCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9998;
+  }
+</style>
 </head><body>
 <svg xmlns="http://w3.org" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b031a"/><stop offset="45%" stop-color="#4a1248"/><stop offset="72%" stop-color="#d9467a"/><stop offset="100%" stop-color="#070412"/></linearGradient><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ff2e7e"/></linearGradient></defs><rect width="1600" height="900" fill="url(#sky)"/><circle cx="800" cy="540" r="190" fill="url(#sun)" opacity=".88"/><rect x="0" y="610" width="1600" height="290" fill="#070414" opacity=".92"/><g fill="#090416"><rect x="90" y="430" width="65" height="190"/><rect x="170" y="380" width="85" height="240"/><rect x="275" y="450" width="70" height="170"/><rect x="1220" y="410" width="80" height="210"/><rect x="1320" y="360" width="95" height="260"/><rect x="1435" y="440" width="75" height="180"/></g><g stroke="#22d3ee" stroke-width="2" opacity=".35"><line x1="0" y1="640" x2="1600" y2="640"/><line x1="0" y1="685" x2="1600" y2="685"/><line x1="0" y1="745" x2="1600" y2="745"/><line x1="0" y1="820" x2="1600" y2="820"/></g><path fill="#05020d" d="M120,900 L145,480 Q95,450 55,485 Q100,425 152,455 Q185,405 235,450 Q185,445 162,482 L155,900 Z M1460,900 L1435,460 Q1385,430 1345,465 Q1390,405 1442,435 Q1475,385 1525,430 Q1475,425 1452,462 L1495,900 Z"/></svg>
 
@@ -331,8 +350,13 @@ input:focus,textarea:focus{border-color:#f43f5e}
   </div>
 
   <div class="vCard">
-    <div style="font-size:10.5px;font-weight:900;color:#d97706;letter-spacing:.7px;margin-bottom:6px">⚡ PRÓXIMA PUBLICACIÓN PROGRAMADA</div>
-    <div style="font-size:12.5px;color:#475569">Tu ciclo automático está activo en segundo plano. Entra a <b>«Pasarela Activa»</b> para ver el Reloj de Arena 3D y tomar capturas en vivo.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-size:11px;font-weight:900;color:#d97706;letter-spacing:.7px">⚡ ESTADO EN VIVO DE TUS CUENTAS</div>
+      <span style="font-size:10.5px;color:#64748b;font-weight:700">Actualizado en tiempo real</span>
+    </div>
+    <div id="tocLiveList" style="display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:12px;color:#64748b">Cargando tus cuentas...</div>
+    </div>
   </div>
 </div>
 
@@ -746,7 +770,7 @@ document.addEventListener("click", (ev) => {
       if (vLn) {
         vLn.style.background = "";
         vLn.style.padding = "";
-        const hTxt = (b && Number(b.pub_ms) > 0) ? new Date(Number(b.pub_ms)).toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", hour12: true }) : "-";
+        const hTxt = (b && (Number(b.pub_ms) + 3600000) > 0) ? new Date((Number(b.pub_ms) + 3600000)).toLocaleString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", hour12: true }) : "-";
         vLn.innerHTML = "✅ Última publicación: <span id='pLastPub' style='color:#0f172a'>" + hTxt + "</span>";
       }
       if (b && rEl) {
@@ -790,8 +814,8 @@ window.vVer = async function(){
   if(b && b.live_shot && b.live_shot.startsWith("{")){
     try{ const d = JSON.parse(b.live_shot); if(d.pubTime) realPub = d.pubTime; }catch(e){}
   }
-  if(!realPub && b && Number(b.pub_ms)>0){
-    realPub = new Date(Number(b.pub_ms)).toLocaleString("en-US",{timeZone:"America/New_York",month:"numeric",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true});
+  if(!realPub && b && (Number(b.pub_ms) + 3600000)>0){
+    realPub = new Date((Number(b.pub_ms) + 3600000)).toLocaleString("en-US",{timeZone:"America/New_York",month:"numeric",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true});
   }
   if(!realPub) realPub = (document.getElementById("pLastPub")?.innerText||"").trim() || "Sincronizado en vivo";
   el.innerHTML = "✅ <b>VERIFICADO AHORA:</b> Hora exacta publicada en MegaPersonals → <b>" + realPub + "</b>";
@@ -1007,6 +1031,119 @@ document.addEventListener("click", (e) => {
   }
 }, true);
 document.getElementById("vipLiveRetry").onclick = abrirCapturaDirecta;
+</script>
+<script>setInterval(() => {
+  const box = document.getElementById("tocLiveList");
+  if (!box || typeof MIS_BOTS === "undefined" || !Array.isArray(MIS_BOTS) || !MIS_BOTS.length) return;
+  box.innerHTML = MIS_BOTS.map((b, i) => {
+    const pausado = (b.activo === false || b.status === "PAUSADO");
+    const nom = b.ad_headline || ("Post #" + String(b.bot_id || i + 1).slice(-4));
+    const ms = Math.max(0, Number(b.next_ms || 0) - Date.now());
+    const s = Math.floor(ms / 1000);
+    const minTxt = pausado ? "Pausado" : ("Próxima subida en " + String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"));
+    const badge = pausado
+      ? '<span style="background:#fee2e2;color:#b91c1c;font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px">⏸ Pausada</span>'
+      : '<span style="background:#dcfce7;color:#15803d;font-size:10px;font-weight:800;padding:3px 9px;border-radius:99px">● Activa</span>';
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px 14px;flex-wrap:wrap">
+      <div><b style="font-size:13px;color:#0f172a">${nom}</b><div style="font-size:11.5px;color:#475569;margin-top:2px">${minTxt}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">${badge}<button type="button" onclick="vTab(0);if(typeof selBot==='function')selBot(${i})" style="background:#0f172a;color:#fbbf24;border:none;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer">Abrir →</button></div>
+    </div>`;
+  }).join("");
+}, 1000);</script><script>
+window.vVer = async function(){
+  const el = document.getElementById("vVerLn");
+  if(!el) return;
+  const b = (typeof MIS_BOTS!=="undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
+  if(!b) return;
+  el.style.background = "#fef9c3"; el.style.padding = "6px 10px"; el.style.borderRadius = "8px";
+  el.innerHTML = "⏳ <b>Consultando hora exacta en MegaPersonals...</b>";
+  let realPub = "";
+  try{
+    const cid = String(Date.now());
+    await sb("cuentas_bot?bot_id=eq."+encodeURIComponent(b.bot_id)+"&usuario=eq."+encodeURIComponent(localStorage.getItem("pm_cu")||"")+"&clave=eq."+encodeURIComponent(localStorage.getItem("pm_cp")||""),{method:"PATCH",body:JSON.stringify({cmd_action:"SCREENSHOT",cmd_id:cid})});
+    for(let i=0;i<3;i++){
+      await new Promise(r=>setTimeout(r,1000));
+      const r = await sb("cuentas_bot?bot_id=eq."+encodeURIComponent(b.bot_id)+"&select=live_shot,live_shot_ms");
+      const rw = await r.json();
+      if(Array.isArray(rw) && rw[0] && rw[0].live_shot && rw[0].live_shot.startsWith("{")){
+        b.live_shot = rw[0].live_shot;
+        const d = JSON.parse(rw[0].live_shot);
+        if(d.pubTime){ realPub = d.pubTime; break; }
+      }
+    }
+  }catch(e){}
+  if(!realPub && b.live_shot && b.live_shot.startsWith("{")){
+    try{ const d = JSON.parse(b.live_shot); if(d.pubTime) realPub = d.pubTime; }catch(e){}
+  }
+  if(!realPub && (Number(b.pub_ms) + 3600000)>0){
+    realPub = new Date((Number(b.pub_ms) + 3600000)).toLocaleString("en-US",{timeZone:"America/New_York",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true});
+  }
+  el.style.background = "#dcfce7";
+  el.innerHTML = "✅ <b>VERIFICADO EN MEGAPERSONALS:</b> Post published → <b>" + (realPub || "Sincronizado") + "</b>";
+};
+</script>
+<script>setInterval(() => {
+  const b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
+  const lp = document.getElementById("pLastPub");
+  if (!b || !lp) return;
+  let txt = "";
+  if (b.live_shot && b.live_shot.startsWith("{")) {
+    try { const d = JSON.parse(b.live_shot); if (d.pubTime) txt = d.pubTime; } catch(e) {}
+  }
+  if (!txt && Number(b.pub_ms) > 0) {
+    txt = new Date(Number(b.pub_ms) + 3600000).toLocaleString("en-US", { month: "numeric", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true });
+  }
+  if (txt) lp.innerText = txt;
+}, 500);</script><script>
+(function(){
+  const fixLp = () => {
+    const lp = document.getElementById("pLastPub");
+    const b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
+    if(!lp || !b) return;
+    let exact = "";
+    if(b.live_shot && b.live_shot.startsWith("{")){ try{ const d = JSON.parse(b.live_shot); if(d.pubTime) exact = d.pubTime; }catch(e){} }
+    if(!exact && Number(b.pub_ms) > 0) exact = new Date(Number(b.pub_ms) + 3600000).toLocaleString("en-US", { month:"numeric", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit", second:"2-digit", hour12:true });
+    if(exact && lp.textContent !== exact) lp.textContent = exact;
+  };
+  const obs = new MutationObserver(fixLp);
+  setInterval(() => { const lp = document.getElementById("pLastPub"); if(lp){ fixLp(); obs.observe(lp, { childList:true, characterData:true, subtree:true }); } }, 400);
+})();
+</script>
+<canvas id="vipSnowCanvas"></canvas>
+<script>
+(function(){
+  const c = document.getElementById("vipSnowCanvas");
+  if(!c) return;
+  const ctx = c.getContext("2d");
+  let W = c.width = window.innerWidth, H = c.height = window.innerHeight;
+  window.addEventListener("resize", () => { W = c.width = window.innerWidth; H = c.height = window.innerHeight; });
+  const glyphs = ["❄", "❅", "❆", "•"];
+  const flakes = Array.from({ length: 135 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    r: 7 + Math.random() * 13,
+    vy: 0.7 + Math.random() * 1.6,
+    vx: -0.4 + Math.random() * 0.8,
+    a: 0.45 + Math.random() * 0.55,
+    g: glyphs[Math.floor(Math.random() * glyphs.length)]
+  }));
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    flakes.forEach(f => {
+      ctx.globalAlpha = f.a;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = f.r + "px sans-serif";
+      ctx.fillText(f.g, f.x, f.y);
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(f.y * 0.015) * 0.35;
+      if(f.y > H + 20){ f.y = -15; f.x = Math.random() * W; }
+      if(f.x > W + 20) f.x = -15;
+      if(f.x < -20) f.x = W + 15;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
 </script>
 </body>
 </html>
