@@ -1145,6 +1145,32 @@ window.vVer = async function(){
   draw();
 })();
 </script>
+<script>
+window.vipGetBotFotos = function(b){
+  if(!b) return [];
+  if(Array.isArray(b.ad_fotos)) return b.ad_fotos.filter(x => typeof x === "string" && x.startsWith("http"));
+  if(typeof b.ad_fotos === "string" && b.ad_fotos.trim().startsWith("[")){
+    try{ return JSON.parse(b.ad_fotos).filter(x => typeof x === "string" && x.startsWith("http")); }catch(e){}
+  }
+  if(Array.isArray(b.fotos)) return b.fotos.filter(x => typeof x === "string" && x.startsWith("http"));
+  return [];
+};
+
+setInterval(() => {
+  const box = document.getElementById("vipLiveBody");
+  const modal = document.getElementById("vipLiveModal");
+  if(!box || !modal || modal.style.display === "none") return;
+  const broken = Array.from(box.querySelectorAll("img")).filter(im => im.complete && im.naturalWidth === 0);
+  if(broken.length > 0){
+    const b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
+    const respaldo = window.vipGetBotFotos(b);
+    broken.forEach((im, i) => {
+      if(respaldo[i]){ im.src = respaldo[i]; im.style.display = "block"; }
+      else { im.style.display = "none"; }
+    });
+  }
+}, 400);
+</script>
 </body>
 </html>
 
