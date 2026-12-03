@@ -187,6 +187,40 @@ input:focus,textarea:focus{border-color:#f43f5e}
     z-index: 9998;
   }
 </style>
+<style id="vipPhoneFixGrid">
+  @media (max-width: 860px) {
+    .vShell {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 14px !important;
+      width: 100% !important;
+    }
+    .vSide {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+    .vNav {
+      padding: 10px 12px !important;
+      border-radius: 14px !important;
+      min-width: 0 !important;
+    }
+    .vNav.act {
+      transform: none !important;
+    }
+    .vStats {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+      width: 100% !important;
+    }
+    .vCard, .vStat {
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+  }
+</style>
 </head><body>
 <svg xmlns="http://w3.org" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" style="position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0b031a"/><stop offset="45%" stop-color="#4a1248"/><stop offset="72%" stop-color="#d9467a"/><stop offset="100%" stop-color="#070412"/></linearGradient><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#ff2e7e"/></linearGradient></defs><rect width="1600" height="900" fill="url(#sky)"/><circle cx="800" cy="540" r="190" fill="url(#sun)" opacity=".88"/><rect x="0" y="610" width="1600" height="290" fill="#070414" opacity=".92"/><g fill="#090416"><rect x="90" y="430" width="65" height="190"/><rect x="170" y="380" width="85" height="240"/><rect x="275" y="450" width="70" height="170"/><rect x="1220" y="410" width="80" height="210"/><rect x="1320" y="360" width="95" height="260"/><rect x="1435" y="440" width="75" height="180"/></g><g stroke="#22d3ee" stroke-width="2" opacity=".35"><line x1="0" y1="640" x2="1600" y2="640"/><line x1="0" y1="685" x2="1600" y2="685"/><line x1="0" y1="745" x2="1600" y2="745"/><line x1="0" y1="820" x2="1600" y2="820"/></g><path fill="#05020d" d="M120,900 L145,480 Q95,450 55,485 Q100,425 152,455 Q185,405 235,450 Q185,445 162,482 L155,900 Z M1460,900 L1435,460 Q1385,430 1345,465 Q1390,405 1442,435 Q1475,385 1525,430 Q1475,425 1452,462 L1495,900 Z"/></svg>
 
