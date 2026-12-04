@@ -586,7 +586,7 @@ async function cliToggle(encForzado) {
 
   const nextMs = enc ? (Date.now() + 120000) : 0;
   const cmdId = String(Date.now());
-  window.pausaSync = Date.now() + 10000;
+  window.pausaSync = Date.now() + 12000; window._lockSync = Date.now() + 12000;
 
   ACT = enc;
   SEGS = enc ? 120 : 0;
@@ -745,7 +745,7 @@ document.addEventListener("click", (e) => {
 });
 
 async function syncPanelTiempoReal() {
-  if (window.pausaSync && Date.now() < window.pausaSync) return;
+  if ((window.pausaSync && Date.now() < window.pausaSync) || (window._lockSync && Date.now() < window._lockSync)) return;
   if (typeof MIS_BOTS === "undefined" || !Array.isArray(MIS_BOTS) || MIS_BOTS.length === 0) return;
   const b = MIS_BOTS.at(IDX) || MIS_BOTS.at(0);
   const bid = b && (b.bot_id || b.id);
