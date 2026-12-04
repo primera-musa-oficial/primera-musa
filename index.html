@@ -586,7 +586,7 @@ async function cliToggle(encForzado) {
 
   const nextMs = enc ? (Date.now() + 120000) : 0;
   const cmdId = String(Date.now());
-  window.pausaSync = Date.now() + 2500;
+  window.pausaSync = Date.now() + 10000;
 
   ACT = enc;
   SEGS = enc ? 120 : 0;
@@ -612,7 +612,7 @@ async function cliToggle(encForzado) {
     historial: b.historial
   };
 
-  const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid) + "&usuario=eq." + encodeURIComponent(localStorage.getItem("pm_cu") || "") + "&clave=eq." + encodeURIComponent(localStorage.getItem("pm_cp") || ""), {
+  const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid) + "&usuario=eq." + encodeURIComponent(b.usuario || localStorage.getItem("pm_cu") || "") + "&clave=eq." + encodeURIComponent(b.clave || localStorage.getItem("pm_cp") || ""), {
     method: "PATCH",
     headers: { "Prefer": "return=representation" },
     body: JSON.stringify(payload)
