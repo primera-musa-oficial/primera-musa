@@ -555,7 +555,7 @@ async function entrar() {
   bIn.innerText = "ENTRAR A MI PANEL";
 }
 function salir() { localStorage.removeItem("pm_cu"); localStorage.removeItem("pm_cp"); MIS_BOTS = []; ver("vLogin"); }
-function pintarPanel() { const pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" }; const pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" };
+function pintarPanel() {
   ver("vPanel"); const b = MIS_BOTS.at(IDX) || MIS_BOTS.at(0); if (!b) return;
   pSub.innerText = "Bienvenida @" + (b.usuario || "VIP");
   pAvispas.innerHTML = MIS_BOTS.length > 1 ? MIS_BOTS.map((x, i) => { const dig = String(x.telefono || x.bot_id || "").replace(/\D/g, "").slice(-4) || ("0" + (i + 1)); return `<div class="avtab ${IDX===i?'on':''}" onclick="IDX=${i};pintarPanel()">Post #${dig}</div>`; }).join("") : "";
@@ -563,9 +563,9 @@ function pintarPanel() { const pBadge = document.getElementById("pBadge") || { s
   ACT = act; SEGS = (act && nm > now) ? Math.floor((nm - now) / 1000) : 0; const diff = Math.max(0, vm - now); const d = Math.floor(diff / 86400000); const h = Math.floor((diff % 86400000) / 3600000);
   pTel.innerText = b.telefono || "-"; pAge.innerText = b.ad_edad || "23"; pLoc.innerText = [b.ad_city, b.ad_estado].filter(Boolean).join(", ") || "USA"; const locParts = String(b.ad_location || "").split(" | PUB:"); pArea.innerText = locParts[0] || "-"; const pubReal = (locParts[1] || b.last_pub || "").trim(); pHead.innerText = b.ad_headline || b.cuenta || "Anuncio VIP"; pBody.innerText = b.ad_body || "-"; pBumps.innerText = b.bumps || 0; pDias.innerText = venc ? "0d 0h" : (vm > 0 ? d + "d " + h + "h" : "0d"); pPaso.innerText = b.siguiente_accion || (act ? "En linea" : "Pausada");
   pLastPub.innerText = b.last_pub || (b.updated_at ? new Date(Number(b.updated_at)).toLocaleString() : "En espera de ciclo"); pLastPub.style.color = act ? "#4ade80" : "#fb7185";
-  if (venc) { pBadge.innerText = "VENCIDO"; pBadge.style.cssText = "background:rgba(244,63,94,.2);color:#f43f5e;border:1px solid #f43f5e;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-dark' style='margin:0;padding:12px 8px;font-size:11px' disabled>RENTA VENCIDA</button>"; }
-  else if (act) { pBadge.innerText = "ACTIVO"; pBadge.style.cssText = "background:rgba(74,222,128,.2);color:#4ade80;border:1px solid #22c55e;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-red' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(false)'>&#9208; PAUSAR ANUNCIO</button>"; }
-  else { pBadge.innerText = "PAUSADO"; pBadge.style.cssText = "background:rgba(250,204,21,.2);color:#facc15;border:1px solid #eab308;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-green' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(true)'>&#9654; ACTIVAR ANUNCIO</button>"; }
+  if (venc) { var pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" }; pBadge.innerText = "VENCIDO"; pBadge.style.cssText = "background:rgba(244,63,94,.2);color:#f43f5e;border:1px solid #f43f5e;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-dark' style='margin:0;padding:12px 8px;font-size:11px' disabled>RENTA VENCIDA</button>"; }
+  else if (act) { var pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" }; pBadge.innerText = "ACTIVO"; pBadge.style.cssText = "background:rgba(74,222,128,.2);color:#4ade80;border:1px solid #22c55e;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-red' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(false)'>&#9208; PAUSAR ANUNCIO</button>"; }
+  else { var pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" }; pBadge.innerText = "PAUSADO"; pBadge.style.cssText = "background:rgba(250,204,21,.2);color:#facc15;border:1px solid #eab308;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-green' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(true)'>&#9654; ACTIVAR ANUNCIO</button>"; }
   const fs = (Array.isArray(b.ad_fotos) ? b.ad_fotos : []).filter(x => x && !String(x).includes("close")).slice(0, 6);
   pFotos.innerHTML = fs.map(im => `<img src="${im}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;border:1.5px solid rgba(255,255,255,.25)">`).join("");
   updReloj();
@@ -586,7 +586,7 @@ async function cliToggle(encForzado) {
 
   const nextMs = enc ? (Date.now() + 120000) : 0;
   const cmdId = String(Date.now());
-  window.pausaSync = Date.now() + 6000;
+  window.pausaSync = Date.now() + 2500;
 
   ACT = enc;
   SEGS = enc ? 120 : 0;
@@ -599,7 +599,7 @@ async function cliToggle(encForzado) {
   b.siguiente_accion = enc ? "1. Esperando 02:00 para Actualizar (1 clic)" : "Pausada por cliente";
   b.historial = Array.isArray(b.historial) ? b.historial : [];
   b.historial.unshift(msg);
-  try { try { if (typeof pintarPanel === "function") pintarPanel(); } catch(e) {} } catch(e) {}
+  if (typeof pintarPanel === "function") pintarPanel();
 
   const payload = {
     activo: enc,
@@ -610,7 +610,7 @@ async function cliToggle(encForzado) {
     updated_at: Date.now()
   };
 
-  const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid), {
+  const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid) + "&usuario=eq." + encodeURIComponent(localStorage.getItem("pm_cu") || "") + "&clave=eq." + encodeURIComponent(localStorage.getItem("pm_cp") || ""), {
     method: "PATCH",
     headers: { "Prefer": "return=representation" },
     body: JSON.stringify(payload)
@@ -757,7 +757,7 @@ async function syncPanelTiempoReal() {
       ACT = Boolean(b.activo);
       const nm = Number(b.next_ms) || 0;
       SEGS = (ACT && nm > Date.now()) ? Math.floor((nm - Date.now()) / 1000) : 0;
-      try { try { if (typeof pintarPanel === "function") pintarPanel(); } catch(e) {} } catch(e) {}
+      if (typeof pintarPanel === "function") pintarPanel();
     }
   } catch (e) {}
 }
@@ -899,9 +899,9 @@ window.togglePausa = async function(){ return cliToggle(); }; window._oldToggle 
   const btn = document.querySelector("#pAccion button");
   if(btn) btn.innerText = "⏳ Actualizando...";
   try {
-    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id), {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id) + "&usuario=eq." + encodeURIComponent(localStorage.getItem("pm_cu") || "") + "&clave=eq." + encodeURIComponent(localStorage.getItem("pm_cp") || ""), {
       method: "PATCH",
-      body: JSON.stringify({ activo: nuevoActivo, cmd_id: String(Date.now()), cmd_action: nuevoActivo ? "RESUME" : "PAUSE", next_ms: nuevoActivo ? (Date.now() + 120000) : 0 })
+      body: JSON.stringify({ activo: nuevoActivo, status: nuevoStatus })
     });
     b.activo = nuevoActivo;
     b.status = nuevoStatus;
@@ -919,7 +919,7 @@ setInterval(() => {
   const b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
   const btn = document.querySelector("#pAccion button");
   if(b && btn && !btn.innerText.includes("Actualizando")){
-    const pausado = !Boolean(b.activo);
+    const pausado = (b.activo === false || b.status === "PAUSADO");
     btn.style.background = pausado ? "#dcfce7" : "#fee2e2";
     btn.style.color = pausado ? "#15803d" : "#b91c1c";
     btn.innerText = pausado ? "▶ Activar Anuncio" : "⏸ Pausar Anuncio";
@@ -929,7 +929,7 @@ setInterval(() => {
 <script>setInterval(() => {
   const b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
   if (!b) return;
-  const pausado = !Boolean(b.activo);
+  const pausado = (b.activo === false || b.status === "PAUSADO");
   const rEl = document.getElementById("pReloj");
   const pasoEl = document.getElementById("pPaso");
   const barEl = document.querySelector(".vPrg");
@@ -1068,7 +1068,7 @@ document.getElementById("vipLiveRetry").onclick = abrirCapturaDirecta;
   const box = document.getElementById("tocLiveList");
   if (!box || typeof MIS_BOTS === "undefined" || !Array.isArray(MIS_BOTS) || !MIS_BOTS.length) return;
   box.innerHTML = MIS_BOTS.map((b, i) => {
-    const pausado = !Boolean(b.activo);
+    const pausado = (b.activo === false || b.status === "PAUSADO");
     const nom = b.ad_headline || ("Post #" + String(b.bot_id || i + 1).slice(-4));
     const ms = Math.max(0, Number(b.next_ms || 0) - Date.now());
     const s = Math.floor(ms / 1000);
