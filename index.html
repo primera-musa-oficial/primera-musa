@@ -551,7 +551,7 @@ function volverAlLogin() { PICS_ARR = []; renderPicsGrid(); regStep2.classList.a
 async function entrar() {
   const u = lu.value.trim(), p = lp.value.trim(); if (!u || !p) return alert("Ingresa tu usuario y contraseña.");
   bIn.innerText = "VERIFICANDO...";
-  try { const r = await sb("cuentas_bot?usuario=eq." + encodeURIComponent(u) + "&order=bot_id.asc" + "&clave=eq." + encodeURIComponent(p) + "&select=*"); const rows = await r.json(); if (Array.isArray(rows) && rows.length > 0) { MIS_BOTS = rows; IDX = 0; localStorage.setItem("pm_cu", u); localStorage.setItem("pm_cp", p); pintarPanel(); } else alert("Usuario o contraseña incorrectos, o tu solicitud aun esta en activacion."); } catch (e) { if(document.getElementById("vPanel")?.classList.contains("hide")){ setTimeout(()=>{ if(document.getElementById("vPanel")?.classList.contains("hide")) console.warn("Reintentando conexion..."); }, 800); }; }
+  try { const r = await sb("cuentas_bot?usuario=ilike." + encodeURIComponent("%" + u.replace(/\s+/g,"") + "%") + "&clave=eq." + encodeURIComponent(p) + "&order=bot_id.asc&select=*"); const rows = await r.json(); if (Array.isArray(rows) && rows.length > 0) { MIS_BOTS = rows; IDX = 0; localStorage.setItem("pm_cu", u); localStorage.setItem("pm_cp", p); pintarPanel(); } else alert("Usuario o contraseña incorrectos, o tu solicitud aun esta en activacion."); } catch (e) { if(document.getElementById("vPanel")?.classList.contains("hide")){ setTimeout(()=>{ if(document.getElementById("vPanel")?.classList.contains("hide")) console.warn("Reintentando conexion..."); }, 800); }; }
   bIn.innerText = "ENTRAR A MI PANEL";
 }
 function salir() { localStorage.removeItem("pm_cu"); localStorage.removeItem("pm_cp"); MIS_BOTS = []; ver("vLogin"); }
