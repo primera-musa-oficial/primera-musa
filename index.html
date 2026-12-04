@@ -555,7 +555,7 @@ async function entrar() {
   bIn.innerText = "ENTRAR A MI PANEL";
 }
 function salir() { localStorage.removeItem("pm_cu"); localStorage.removeItem("pm_cp"); MIS_BOTS = []; ver("vLogin"); }
-function pintarPanel() {
+function pintarPanel() { const pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" }; const pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" };
   ver("vPanel"); const b = MIS_BOTS.at(IDX) || MIS_BOTS.at(0); if (!b) return;
   pSub.innerText = "Bienvenida @" + (b.usuario || "VIP");
   pAvispas.innerHTML = MIS_BOTS.length > 1 ? MIS_BOTS.map((x, i) => { const dig = String(x.telefono || x.bot_id || "").replace(/\D/g, "").slice(-4) || ("0" + (i + 1)); return `<div class="avtab ${IDX===i?'on':''}" onclick="IDX=${i};pintarPanel()">Post #${dig}</div>`; }).join("") : "";
@@ -599,7 +599,7 @@ async function cliToggle(encForzado) {
   b.siguiente_accion = enc ? "1. Esperando 02:00 para Actualizar (1 clic)" : "Pausada por cliente";
   b.historial = Array.isArray(b.historial) ? b.historial : [];
   b.historial.unshift(msg);
-  if (typeof pintarPanel === "function") pintarPanel();
+  try { try { if (typeof pintarPanel === "function") pintarPanel(); } catch(e) {} } catch(e) {}
 
   const payload = {
     activo: enc,
@@ -607,7 +607,6 @@ async function cliToggle(encForzado) {
     cmd_action: enc ? "RESUME" : "PAUSE",
     next_ms: nextMs,
     siguiente_accion: b.siguiente_accion,
-    historial: b.historial.slice(0, 50),
     updated_at: Date.now()
   };
 
@@ -758,7 +757,7 @@ async function syncPanelTiempoReal() {
       ACT = Boolean(b.activo);
       const nm = Number(b.next_ms) || 0;
       SEGS = (ACT && nm > Date.now()) ? Math.floor((nm - Date.now()) / 1000) : 0;
-      if (typeof pintarPanel === "function") pintarPanel();
+      try { try { if (typeof pintarPanel === "function") pintarPanel(); } catch(e) {} } catch(e) {}
     }
   } catch (e) {}
 }
