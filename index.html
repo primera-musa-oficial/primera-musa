@@ -919,7 +919,7 @@ setInterval(() => {
   const b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
   const btn = document.querySelector("#pAccion button");
   if(b && btn && !btn.innerText.includes("Actualizando")){
-    const pausado = (b.activo === false || b.status === "PAUSADO");
+    const pausado = !Boolean(b.activo);
     btn.style.background = pausado ? "#dcfce7" : "#fee2e2";
     btn.style.color = pausado ? "#15803d" : "#b91c1c";
     btn.innerText = pausado ? "▶ Activar Anuncio" : "⏸ Pausar Anuncio";
@@ -929,7 +929,7 @@ setInterval(() => {
 <script>setInterval(() => {
   const b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
   if (!b) return;
-  const pausado = (b.activo === false || b.status === "PAUSADO");
+  const pausado = !Boolean(b.activo);
   const rEl = document.getElementById("pReloj");
   const pasoEl = document.getElementById("pPaso");
   const barEl = document.querySelector(".vPrg");
@@ -1068,7 +1068,7 @@ document.getElementById("vipLiveRetry").onclick = abrirCapturaDirecta;
   const box = document.getElementById("tocLiveList");
   if (!box || typeof MIS_BOTS === "undefined" || !Array.isArray(MIS_BOTS) || !MIS_BOTS.length) return;
   box.innerHTML = MIS_BOTS.map((b, i) => {
-    const pausado = (b.activo === false || b.status === "PAUSADO");
+    const pausado = !Boolean(b.activo);
     const nom = b.ad_headline || ("Post #" + String(b.bot_id || i + 1).slice(-4));
     const ms = Math.max(0, Number(b.next_ms || 0) - Date.now());
     const s = Math.floor(ms / 1000);
