@@ -605,7 +605,7 @@ function renderCli() {
         <div style="display:flex;align-items:center;gap:6px">
           <span style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;background:${ac ? 'rgba(74,222,128,.15);color:#4ade80' : 'rgba(250,204,21,.15);color:#facc15'}">${vc ? 'VENCIDA' : (ac ? 'ACTIVA' : 'PAUSADA')}</span>
           <button class="mbtn" style="background:#1e3a8a;color:#93c5fd" onclick="tog('${b.bot_id}').then(()=>renderCli())">${ac ? '&#9208;' : '&#9654;'}</button>
-          <button class="mbtn" style="background:#14532d;color:#4ade80" onclick="darD('${b.bot_id}',1).then(()=>renderCli())">+1d</button>
+          <button class="mbtn" style="background:#14532d;color:#4ade80" onclick="darD('${b.bot_id}',1).then(()=>renderCli())">+1d</button><button class="mbtn" style="background:#7f1d1d;color:#fca5a5" onclick="delB('${b.bot_id}')">🗑️</button>
         </div>
       </div>`;
     }).join("");
@@ -1213,6 +1213,133 @@ window.darD = async function(id, dias) {
       method: "PATCH",
       body: JSON.stringify({ vence_ms: b.vence_ms })
     });
+  }
+};
+</script>
+<script>
+window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 14000;
+  const b = (typeof BOTS !== "undefined") ? BOTS.find(i => String(i.bot_id) === String(id) || String(i.id) === String(id)) : null;
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  const nuevoVence = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  b.vence_ms = nuevoVence;
+  if (typeof render === "function") render();
+  const guardar = async () => {
+    if (b.bot_id) {
+      await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id), {
+        method: "PATCH",
+        headers: { "Prefer": "return=representation" },
+        body: JSON.stringify({ vence_ms: nuevoVence })
+      });
+    }
+    if (b.id) {
+      await sb("cuentas_bot?id=eq." + encodeURIComponent(b.id), {
+        method: "PATCH",
+        headers: { "Prefer": "return=representation" },
+        body: JSON.stringify({ vence_ms: nuevoVence })
+      });
+    }
+  };
+  await guardar();
+  setTimeout(guardar, 3000);
+};
+</script>
+<script>
+window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 14000;
+  const b = (typeof BOTS !== "undefined") ? BOTS.find(i => String(i.bot_id) === String(id) || String(i.id) === String(id)) : null;
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  const nuevoVence = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  b.vence_ms = nuevoVence;
+  if (typeof render === "function") render();
+  const bid = String(b.bot_id || b.id || id);
+  await sb("cuentas_bot?on_conflict=bot_id", {
+    method: "POST",
+    headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
+    body: JSON.stringify({
+      bot_id: bid,
+      usuario: b.usuario || "",
+      clave: b.clave || "",
+      cuenta: b.cuenta || b.usuario || "",
+      telefono: b.telefono || "",
+      vence_ms: nuevoVence
+    })
+  });
+  if (b.usuario) {
+    await sb("cuentas_bot?usuario=eq." + encodeURIComponent(b.usuario), {
+      method: "PATCH",
+      body: JSON.stringify({ vence_ms: nuevoVence })
+    });
+  }
+};
+</script>
+<script>
+window.darDC = window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 14000;
+  const b = (typeof BOTS !== "undefined") ? BOTS.find(i => String(i.bot_id) === String(id) || String(i.id) === String(id)) : null;
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  const nuevoVence = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  b.vence_ms = nuevoVence;
+  if (typeof render === "function") render();
+  const bid = String(b.bot_id || b.id || id);
+  await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid), {
+    method: "PATCH",
+    headers: { "Prefer": "return=representation" },
+    body: JSON.stringify({ vence_ms: nuevoVence })
+  });
+};
+</script>
+<script>
+window.darDC = window.darD = async function(id, dias) {
+  window._lockLoad = Date.now() + 15000;
+  const b = (typeof BOTS !== "undefined") ? BOTS.find(i => String(i.bot_id) === String(id) || String(i.id) === String(id)) : null;
+  if (!b) return;
+  const base = Math.max(Number(b.vence_ms || 0), Date.now());
+  const nuevoVence = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  b.vence_ms = nuevoVence;
+  if (typeof render === "function") render();
+  const payload = JSON.stringify({ vence_ms: nuevoVence });
+  const hdrs = { "Prefer": "return=representation" };
+  let ok = false;
+  if (b.id !== undefined && b.id !== null) {
+    const r1 = await sb("cuentas_bot?id=eq." + encodeURIComponent(b.id), { method: "PATCH", headers: hdrs, body: payload });
+    const d1 = await r1.json().catch(()=>[]);
+    if (Array.isArray(d1) && d1.length > 0) ok = true;
+  }
+  if (!ok && b.bot_id) {
+    const r2 = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id), { method: "PATCH", headers: hdrs, body: payload });
+    const d2 = await r2.json().catch(()=>[]);
+    if (Array.isArray(d2) && d2.length > 0) ok = true;
+  }
+  if (!ok && b.usuario) {
+    await sb("cuentas_bot?usuario=eq." + encodeURIComponent(b.usuario), { method: "PATCH", headers: hdrs, body: payload });
+  }
+};
+</script>
+<script>
+window.delB = async function(id) {
+  if (!confirm("¿Eliminar definitivamente esta cuenta del panel y del directorio?")) return;
+  window._lockLoad = Date.now() + 15000;
+  const b = (typeof BOTS !== "undefined") ? BOTS.find(i => String(i.bot_id) === String(id) || String(i.id) === String(id)) : null;
+  if (typeof BOTS !== "undefined") {
+    for (let i = BOTS.length - 1; i >= 0; i--) {
+      if (String(BOTS[i].bot_id) === String(id) || String(BOTS[i].id) === String(id)) BOTS.splice(i, 1);
+    }
+  }
+  if (typeof render === "function") render();
+  if (typeof renderCli === "function") try { renderCli(); } catch(e) {}
+  if (b && b.bot_id) {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id), { method: "DELETE" });
+  }
+  if (b && b.id !== undefined && b.id !== null) {
+    await sb("cuentas_bot?id=eq." + encodeURIComponent(b.id), { method: "DELETE" });
+  }
+  if (b && b.usuario) {
+    await sb("cuentas_bot?usuario=eq." + encodeURIComponent(b.usuario), { method: "DELETE" });
+    await sb("solicitudes?nombre=eq." + encodeURIComponent(b.usuario), { method: "DELETE" });
   }
 };
 </script>
