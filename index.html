@@ -586,7 +586,7 @@ async function cliToggle(encForzado) {
 
   const nextMs = enc ? (Date.now() + 120000) : 0;
   const cmdId = String(Date.now());
-  window.pausaSync = Date.now() + 2500;
+  window.pausaSync = Date.now() + 6000;
 
   ACT = enc;
   SEGS = enc ? 120 : 0;
@@ -603,15 +603,15 @@ async function cliToggle(encForzado) {
 
   const payload = {
     activo: enc,
-    ciclo_activo: enc,
-    paso: enc ? 1 : 0,
-    status: enc ? "ACTIVO" : "PAUSADO",
-    next_ms: nextMs,
     cmd_id: cmdId,
-    siguiente_accion: b.siguiente_accion
+    cmd_action: enc ? "RESUME" : "PAUSE",
+    next_ms: nextMs,
+    siguiente_accion: b.siguiente_accion,
+    historial: b.historial.slice(0, 50),
+    updated_at: Date.now()
   };
 
-  const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid) + "&usuario=eq." + encodeURIComponent(localStorage.getItem("pm_cu") || "") + "&clave=eq." + encodeURIComponent(localStorage.getItem("pm_cp") || ""), {
+  const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid), {
     method: "PATCH",
     headers: { "Prefer": "return=representation" },
     body: JSON.stringify(payload)
@@ -891,7 +891,7 @@ window.vCap = async function(){
 };
 </script>
 <script>
-window.togglePausa = async function(){
+window.togglePausa = async function(){ return cliToggle(); }; window._oldToggle = async function(){
   const b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
   if(!b) return;
   const estaPausado = (b.activo === false || b.status === "PAUSADO");
@@ -900,9 +900,9 @@ window.togglePausa = async function(){
   const btn = document.querySelector("#pAccion button");
   if(btn) btn.innerText = "⏳ Actualizando...";
   try {
-    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id) + "&usuario=eq." + encodeURIComponent(localStorage.getItem("pm_cu") || "") + "&clave=eq." + encodeURIComponent(localStorage.getItem("pm_cp") || ""), {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id), {
       method: "PATCH",
-      body: JSON.stringify({ activo: nuevoActivo, status: nuevoStatus })
+      body: JSON.stringify({ activo: nuevoActivo, cmd_id: String(Date.now()), cmd_action: nuevoActivo ? "RESUME" : "PAUSE", next_ms: nuevoActivo ? (Date.now() + 120000) : 0 })
     });
     b.activo = nuevoActivo;
     b.status = nuevoStatus;
@@ -920,7 +920,7 @@ setInterval(() => {
   const b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
   const btn = document.querySelector("#pAccion button");
   if(b && btn && !btn.innerText.includes("Actualizando")){
-    const pausado = (b.activo === false || b.status === "PAUSADO");
+    const pausado = !Boolean(b.activo);
     btn.style.background = pausado ? "#dcfce7" : "#fee2e2";
     btn.style.color = pausado ? "#15803d" : "#b91c1c";
     btn.innerText = pausado ? "▶ Activar Anuncio" : "⏸ Pausar Anuncio";
@@ -930,7 +930,7 @@ setInterval(() => {
 <script>setInterval(() => {
   const b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
   if (!b) return;
-  const pausado = (b.activo === false || b.status === "PAUSADO");
+  const pausado = !Boolean(b.activo);
   const rEl = document.getElementById("pReloj");
   const pasoEl = document.getElementById("pPaso");
   const barEl = document.querySelector(".vPrg");
@@ -1069,7 +1069,7 @@ document.getElementById("vipLiveRetry").onclick = abrirCapturaDirecta;
   const box = document.getElementById("tocLiveList");
   if (!box || typeof MIS_BOTS === "undefined" || !Array.isArray(MIS_BOTS) || !MIS_BOTS.length) return;
   box.innerHTML = MIS_BOTS.map((b, i) => {
-    const pausado = (b.activo === false || b.status === "PAUSADO");
+    const pausado = !Boolean(b.activo);
     const nom = b.ad_headline || ("Post #" + String(b.bot_id || i + 1).slice(-4));
     const ms = Math.max(0, Number(b.next_ms || 0) - Date.now());
     const s = Math.floor(ms / 1000);
