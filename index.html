@@ -1239,6 +1239,31 @@ setInterval(() => {
   }
 }, 350);
 </script>
+<script>
+window.verificarFotosAntes = function(){
+  const msg = document.getElementById("msgVerifFotos");
+  const btn = document.getElementById("bVerifFotos");
+  const arr = (typeof PICS_ARR !== "undefined" && Array.isArray(PICS_ARR)) ? PICS_ARR : [];
+  if(arr.length === 0){
+    if(msg){ msg.style.color = "#f87171"; msg.innerText = "⚠️ Sube al menos 1 foto primero."; }
+    return alert("⚠️ Sube al menos 1 foto primero.");
+  }
+  if(arr.some(x => !x || !x.stk)){
+    if(msg){ msg.style.color = "#f87171"; msg.innerText = "⚠️ Falta poner el sticker tapando tu rostro en alguna foto."; }
+    return alert("⚠️ Falta poner el sticker tapando tu rostro en alguna foto.");
+  }
+  window._fotosVerificadasOk = true;
+  window._fotosVerificadasCount = arr.length;
+  if(msg){
+    msg.style.color = "#4ade80";
+    msg.innerText = "✅ ¡" + arr.length + " fotos verificadas! Ya puedes enviar tu solicitud.";
+  }
+  if(btn){
+    btn.style.background = "linear-gradient(90deg,#16a34a,#15803d)";
+    btn.innerText = "✅ FOTOS VERIFICADAS (" + arr.length + ")";
+  }
+};
+</script>
 </body>
 </html>
 
