@@ -612,8 +612,7 @@ async function cliToggle(encForzado) {
     status: enc ? "ACTIVO" : "PAUSADO",
     next_ms: nextMs,
     cmd_id: cmdId,
-    siguiente_accion: b.siguiente_accion,
-    historial: b.historial
+    siguiente_accion: b.siguiente_accion
   };
 
   const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid), {
