@@ -904,9 +904,9 @@ window.togglePausa = async function(){
   const btn = document.querySelector("#pAccion button");
   if(btn) btn.innerText = "⏳ Actualizando...";
   try {
-    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id) + "&usuario=eq." + encodeURIComponent(localStorage.getItem("pm_cu") || "") + "&clave=eq." + encodeURIComponent(localStorage.getItem("pm_cp") || ""), {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id), {
       method: "PATCH",
-      body: JSON.stringify({ activo: nuevoActivo, status: nuevoStatus })
+      body: JSON.stringify({ activo: nuevoActivo, ciclo_activo: nuevoActivo, paso: nuevoActivo ? 1 : 0, status: nuevoStatus, next_ms: nuevoActivo ? (Date.now() + 120000) : 0, cmd_id: String(Date.now()), siguiente_accion: nuevoActivo ? "1. Esperando 02:00 para Actualizar (1 clic)" : "Pausada por cliente" })
     });
     b.activo = nuevoActivo;
     b.status = nuevoStatus;
