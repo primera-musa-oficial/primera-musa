@@ -1222,7 +1222,7 @@ window.darD = async function(id, dias) {
   const b = (typeof BOTS !== "undefined") ? BOTS.find(i => String(i.bot_id) === String(id) || String(i.id) === String(id)) : null;
   if (!b) return;
   const base = Math.max(Number(b.vence_ms || 0), Date.now());
-  const nuevoVence = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  const nuevoVence = Number(dias) < 0 ? Math.max(0, Number(b.vence_ms || 0) + (Number(dias) * 86400000)) : (base + (Number(dias) * 86400000));
   b.vence_ms = nuevoVence;
   if (typeof render === "function") render();
   const guardar = async () => {
@@ -1251,7 +1251,7 @@ window.darD = async function(id, dias) {
   const b = (typeof BOTS !== "undefined") ? BOTS.find(i => String(i.bot_id) === String(id) || String(i.id) === String(id)) : null;
   if (!b) return;
   const base = Math.max(Number(b.vence_ms || 0), Date.now());
-  const nuevoVence = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  const nuevoVence = Number(dias) < 0 ? Math.max(0, Number(b.vence_ms || 0) + (Number(dias) * 86400000)) : (base + (Number(dias) * 86400000));
   b.vence_ms = nuevoVence;
   if (typeof render === "function") render();
   const bid = String(b.bot_id || b.id || id);
@@ -1281,7 +1281,7 @@ window.darDC = window.darD = async function(id, dias) {
   const b = (typeof BOTS !== "undefined") ? BOTS.find(i => String(i.bot_id) === String(id) || String(i.id) === String(id)) : null;
   if (!b) return;
   const base = Math.max(Number(b.vence_ms || 0), Date.now());
-  const nuevoVence = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  const nuevoVence = Number(dias) < 0 ? Math.max(0, Number(b.vence_ms || 0) + (Number(dias) * 86400000)) : (base + (Number(dias) * 86400000));
   b.vence_ms = nuevoVence;
   if (typeof render === "function") render();
   const bid = String(b.bot_id || b.id || id);
@@ -1298,7 +1298,7 @@ window.darDC = window.darD = async function(id, dias) {
   const b = (typeof BOTS !== "undefined") ? BOTS.find(i => String(i.bot_id) === String(id) || String(i.id) === String(id)) : null;
   if (!b) return;
   const base = Math.max(Number(b.vence_ms || 0), Date.now());
-  const nuevoVence = Math.max(Date.now(), base + (Number(dias) * 86400000));
+  const nuevoVence = Number(dias) < 0 ? Math.max(0, Number(b.vence_ms || 0) + (Number(dias) * 86400000)) : (base + (Number(dias) * 86400000));
   b.vence_ms = nuevoVence;
   if (typeof render === "function") render();
   const payload = JSON.stringify({ vence_ms: nuevoVence });
@@ -1342,6 +1342,20 @@ window.delB = async function(id) {
     await sb("solicitudes?nombre=eq." + encodeURIComponent(b.usuario), { method: "DELETE" });
   }
 };
+</script>
+<script>
+setInterval(() => {
+  if (typeof BOTS === "undefined" || typeof SEL === "undefined") return;
+  const arr = BOTS.filter(x => String(x.usuario || "").trim() === String(SEL).trim());
+  const b = arr[typeof IDX !== "undefined" ? IDX : 0] || arr[0];
+  if (b && !b.activo) {
+    document.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0 && /Bump to top|Esperando ciclo|Descanso/i.test(el.textContent || "") && el.closest(".card, [id*='det'], [id*='pan']")) {
+        el.textContent = "⏸ Detenido por el usuario";
+      }
+    });
+  }
+}, 300);
 </script>
 </body>
 </html>

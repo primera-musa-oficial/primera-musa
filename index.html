@@ -388,7 +388,7 @@ input:focus,textarea:focus{border-color:#f43f5e}
       <div style="font-size:11px;font-weight:900;color:#d97706;letter-spacing:.7px">⚡ ESTADO EN VIVO DE TUS CUENTAS</div>
       <span style="font-size:10.5px;color:#64748b;font-weight:700">Actualizado en tiempo real</span>
     </div>
-    <div id="tocLiveList" style="display:flex;flex-direction:column;gap:8px">
+    <div id="tocLiveListClean" style="display:flex;flex-direction:column;gap:8px">
       <div style="font-size:12px;color:#64748b">Cargando tus cuentas...</div>
     </div>
   </div>
@@ -556,16 +556,16 @@ async function entrar() {
 }
 function salir() { localStorage.removeItem("pm_cu"); localStorage.removeItem("pm_cp"); MIS_BOTS = []; ver("vLogin"); }
 function pintarPanel() {
-  ver("vPanel"); const b = MIS_BOTS.at(IDX) || MIS_BOTS.at(0); if (!b) return;
+  ver("vPanel"); const b = MIS_BOTS.at(IDX) || MIS_BOTS.at(0); if (!b) return; var pLastPub = document.getElementById("pLastPub") || { style: {}, innerText: "" }, pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" };
   pSub.innerText = "Bienvenida @" + (b.usuario || "VIP");
   pAvispas.innerHTML = MIS_BOTS.length > 1 ? MIS_BOTS.map((x, i) => { const dig = String(x.telefono || x.bot_id || "").replace(/\D/g, "").slice(-4) || ("0" + (i + 1)); return `<div class="avtab ${IDX===i?'on':''}" onclick="IDX=${i};pintarPanel()">Post #${dig}</div>`; }).join("") : "";
   const now = Date.now(), vm = Number(b.vence_ms || 0), venc = vm > 0 && now >= vm, act = !!b.activo && !venc, nm = Number(b.next_ms || 0);
   ACT = act; SEGS = (act && nm > now) ? Math.floor((nm - now) / 1000) : 0; const diff = Math.max(0, vm - now); const d = Math.floor(diff / 86400000); const h = Math.floor((diff % 86400000) / 3600000);
-  pTel.innerText = b.telefono || "-"; pAge.innerText = b.ad_edad || "23"; pLoc.innerText = [b.ad_city, b.ad_estado].filter(Boolean).join(", ") || "USA"; const locParts = String(b.ad_location || "").split(" | PUB:"); pArea.innerText = locParts[0] || "-"; const pubReal = (locParts[1] || b.last_pub || "").trim(); pHead.innerText = b.ad_headline || b.cuenta || "Anuncio VIP"; pBody.innerText = b.ad_body || "-"; pBumps.innerText = b.bumps || 0; pDias.innerText = venc ? "0d 0h" : (vm > 0 ? d + "d " + h + "h" : "0d"); pPaso.innerText = b.siguiente_accion || (act ? "En linea" : "Pausada");
+  pTel.innerText = b.telefono || "-"; pAge.innerText = b.ad_edad || "23"; pLoc.innerText = [b.ad_city, b.ad_estado].filter(Boolean).join(", ") || "USA"; const locParts = String(b.ad_location || "").split(" | PUB:"); pArea.innerText = locParts[0] || "-"; const pubReal = (locParts[1] || b.last_pub || "").trim(); const pGreen = document.getElementById("pLastPub"); if (pGreen) pGreen.innerText = pubReal || "Sincronizado"; pHead.innerText = b.ad_headline || b.cuenta || "Anuncio VIP"; pBody.innerText = b.ad_body || "-"; pBumps.innerText = b.bumps || 0; pDias.innerText = venc ? "0d 0h" : (vm > 0 ? d + "d " + h + "h" : "0d"); pPaso.innerText = b.siguiente_accion || (act ? "En linea" : "Pausada");
   pLastPub.innerText = b.last_pub || (b.updated_at ? new Date(Number(b.updated_at)).toLocaleString() : "En espera de ciclo"); pLastPub.style.color = act ? "#4ade80" : "#fb7185";
-  if (venc) { var pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" }; pBadge.innerText = "VENCIDO"; pBadge.style.cssText = "background:rgba(244,63,94,.2);color:#f43f5e;border:1px solid #f43f5e;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-dark' style='margin:0;padding:12px 8px;font-size:11px' disabled>RENTA VENCIDA</button>"; }
-  else if (act) { var pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" }; pBadge.innerText = "ACTIVO"; pBadge.style.cssText = "background:rgba(74,222,128,.2);color:#4ade80;border:1px solid #22c55e;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-red' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(false)'>&#9208; PAUSAR ANUNCIO</button>"; }
-  else { var pBadge = document.getElementById("pBadge") || { style: {}, innerText: "" }; pBadge.innerText = "PAUSADO"; pBadge.style.cssText = "background:rgba(250,204,21,.2);color:#facc15;border:1px solid #eab308;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-green' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(true)'>&#9654; ACTIVAR ANUNCIO</button>"; }
+  if (venc) { pBadge.innerText = "VENCIDO"; pBadge.style.cssText = "background:rgba(244,63,94,.2);color:#f43f5e;border:1px solid #f43f5e;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-dark' style='margin:0;padding:12px 8px;font-size:11px' disabled>RENTA VENCIDA</button>"; }
+  else if (act) { pBadge.innerText = "ACTIVO"; pBadge.style.cssText = "background:rgba(74,222,128,.2);color:#4ade80;border:1px solid #22c55e;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-red' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(false)'>&#9208; PAUSAR ANUNCIO</button>"; }
+  else { pBadge.innerText = "PAUSADO"; pBadge.style.cssText = "background:rgba(250,204,21,.2);color:#facc15;border:1px solid #eab308;font-weight:900;padding:3px 9px;border-radius:99px;font-size:10px"; pAccion.innerHTML = "<button class='btn b-green' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(true)'>&#9654; ACTIVAR ANUNCIO</button>"; }
   const fs = (Array.isArray(b.ad_fotos) ? b.ad_fotos : []).filter(x => x && !String(x).includes("close")).slice(0, 6);
   pFotos.innerHTML = fs.map(im => `<img src="${im}" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;border:1.5px solid rgba(255,255,255,.25)">`).join("");
   updReloj();
@@ -599,7 +599,7 @@ async function cliToggle(encForzado) {
   b.siguiente_accion = enc ? "1. Esperando 02:00 para Actualizar (1 clic)" : "Pausada por cliente";
   b.historial = Array.isArray(b.historial) ? b.historial : [];
   b.historial.unshift(msg);
-  if (typeof pintarPanel === "function") pintarPanel();
+  try { if (typeof pintarPanel === "function") pintarPanel(); } catch(e) {} const pa = document.getElementById("pAccion"); if (pa) pa.innerHTML = enc ? "<button class='btn b-red' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(false)'>⏸ PAUSAR ANUNCIO</button>" : "<button class='btn b-green' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(true)'>▶ ACTIVAR ANUNCIO</button>";
 
   const payload = {
     activo: enc,
@@ -653,7 +653,7 @@ function pintarBurbujasChat(box, user, mios) {
       <div>${texto}</div>
       <div style="font-size:10px;opacity:.7;margin-top:3px;text-align:right">${m.hora || ""}</div>
     </div>`;
-  }).join("");
+  }).join(""); if (box.innerHTML !== _newBox) box.innerHTML = _newBox;
 
   if (nuevoHtml !== htmlCache) {
     const estabaAbajo = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
@@ -759,7 +759,7 @@ async function syncPanelTiempoReal() {
       ACT = Boolean(b.activo);
       const nm = Number(b.next_ms) || 0;
       SEGS = (ACT && nm > Date.now()) ? Math.floor((nm - Date.now()) / 1000) : 0;
-      if (typeof pintarPanel === "function") pintarPanel();
+      try { if (typeof pintarPanel === "function") pintarPanel(); } catch(e) {} const pa = document.getElementById("pAccion"); if (pa) pa.innerHTML = enc ? "<button class='btn b-red' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(false)'>⏸ PAUSAR ANUNCIO</button>" : "<button class='btn b-green' style='margin:0;padding:12px 8px;font-size:12px' onclick='cliToggle(true)'>▶ ACTIVAR ANUNCIO</button>";
     }
   } catch (e) {}
 }
@@ -856,7 +856,14 @@ window.vVer = async function(){
 };
 
 window.vCap = async function(){
-  const m = document.getElementById("vMod"), st = document.getElementById("vSt"), box = document.getElementById("vLiveBox");
+  const m = document.getElementById("vMod"), st = document.getElementById("vSt"), var box = document.getElementById("vLiveBox");
+  if (!box && m) {
+    box = document.createElement("div");
+    box.id = "vLiveBox";
+    box.style.cssText = "margin:10px 0;width:100%";
+    var btn = m.querySelector("button[onclick*='vCap']");
+    if (btn && btn.parentNode) btn.parentNode.insertBefore(box, btn);
+  }
   if(!m) return;
   m.classList.add("op");
   const b = (typeof MIS_BOTS!=="undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
@@ -870,7 +877,7 @@ window.vCap = async function(){
       box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="background:#dcfce7;color:#15803d;font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px">● PUBLICADO EN MEGAPERSONALS</span><span style="font-size:10px;color:#64748b">${d0.pubTime ? "Publicado: " + d0.pubTime : "En vivo"}</span></div><div style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:6px">${d0.title||"Anuncio Activo"}</div><div style="font-size:12px;color:#334155;line-height:1.45;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0">${d0.snippet||""}</div>${imgs0}`;
       box.style.display = "block";
     }catch(e){}
-  } else { box.style.display = "none"; }
+  } else { const f0 = (Array.isArray(b.ad_fotos) && b.ad_fotos[0]) ? `<img src="${b.ad_fotos[0]}" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #e2e8f0">` : ""; box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="background:#dcfce7;color:#15803d;font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px">● PUBLICADO EN MEGAPERSONALS</span><span style="font-size:10px;color:#64748b">${(String(b.ad_location||"").split(" | PUB:")[1] || b.last_pub || "Sincronizado").trim()}</span></div><div style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:6px">${b.ad_headline || b.cuenta || "Anuncio Activo"}</div><div style="font-size:12px;color:#334155;line-height:1.45;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0">${b.ad_body || ""}</div>${f0}`; box.style.display = "block"; }
   st.innerText = "Sincronizado con MegaPersonals...";
   try{
     const cid = String(Date.now());
@@ -948,7 +955,14 @@ setInterval(() => {
 }, 250);</script><style>#vMod.op{display:flex!important;z-index:99999!important;pointer-events:auto!important}</style>
 <script>
 window.vRenderLive = function(raw){
-  const box = document.getElementById("vLiveBox");
+  const var box = document.getElementById("vLiveBox");
+  if (!box && m) {
+    box = document.createElement("div");
+    box.id = "vLiveBox";
+    box.style.cssText = "margin:10px 0;width:100%";
+    var btn = m.querySelector("button[onclick*='vCap']");
+    if (btn && btn.parentNode) btn.parentNode.insertBefore(box, btn);
+  }
   if(!box || !raw || !raw.startsWith("{")) return false;
   try{
     const d = JSON.parse(raw);
@@ -969,7 +983,14 @@ window.vRenderLive = function(raw){
 };
 
 window.vCap = async function(){
-  const m = document.getElementById("vMod"), st = document.getElementById("vSt"), box = document.getElementById("vLiveBox");
+  const m = document.getElementById("vMod"), st = document.getElementById("vSt"), var box = document.getElementById("vLiveBox");
+  if (!box && m) {
+    box = document.createElement("div");
+    box.id = "vLiveBox";
+    box.style.cssText = "margin:10px 0;width:100%";
+    var btn = m.querySelector("button[onclick*='vCap']");
+    if (btn && btn.parentNode) btn.parentNode.insertBefore(box, btn);
+  }
   if(!m) return;
   m.classList.add("op");
   const b = (typeof MIS_BOTS!=="undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
@@ -983,7 +1004,7 @@ window.vCap = async function(){
       box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="background:#dcfce7;color:#15803d;font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px">● PUBLICADO EN MEGAPERSONALS</span><span style="font-size:10px;color:#64748b">${d0.pubTime ? "Publicado: " + d0.pubTime : "En vivo"}</span></div><div style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:6px">${d0.title||"Anuncio Activo"}</div><div style="font-size:12px;color:#334155;line-height:1.45;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0">${d0.snippet||""}</div>${imgs0}`;
       box.style.display = "block";
     }catch(e){}
-  } else { box.style.display = "none"; }
+  } else { const f0 = (Array.isArray(b.ad_fotos) && b.ad_fotos[0]) ? `<img src="${b.ad_fotos[0]}" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #e2e8f0">` : ""; box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="background:#dcfce7;color:#15803d;font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px">● PUBLICADO EN MEGAPERSONALS</span><span style="font-size:10px;color:#64748b">${(String(b.ad_location||"").split(" | PUB:")[1] || b.last_pub || "Sincronizado").trim()}</span></div><div style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:6px">${b.ad_headline || b.cuenta || "Anuncio Activo"}</div><div style="font-size:12px;color:#334155;line-height:1.45;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0">${b.ad_body || ""}</div>${f0}`; box.style.display = "block"; }
   st.innerText = "Sincronizado con MegaPersonals...";
   try{
     const cid = String(Date.now());
@@ -1033,7 +1054,7 @@ async function abrirCapturaDirecta(){
       box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="background:#dcfce7;color:#15803d;font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px">● PUBLICADO EN MEGAPERSONALS</span><span style="font-size:10px;color:#64748b">${d0.pubTime ? "Publicado: " + d0.pubTime : "En vivo"}</span></div><div style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:6px">${d0.title||"Anuncio Activo"}</div><div style="font-size:12px;color:#334155;line-height:1.45;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0">${d0.snippet||""}</div>${imgs0}`;
       box.style.display = "block";
     }catch(e){}
-  } else { box.style.display = "none"; }
+  } else { const f0 = (Array.isArray(b.ad_fotos) && b.ad_fotos[0]) ? `<img src="${b.ad_fotos[0]}" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #e2e8f0">` : ""; box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="background:#dcfce7;color:#15803d;font-size:10px;font-weight:900;padding:3px 8px;border-radius:99px">● PUBLICADO EN MEGAPERSONALS</span><span style="font-size:10px;color:#64748b">${(String(b.ad_location||"").split(" | PUB:")[1] || b.last_pub || "Sincronizado").trim()}</span></div><div style="font-size:15px;font-weight:900;color:#0f172a;margin-bottom:6px">${b.ad_headline || b.cuenta || "Anuncio Activo"}</div><div style="font-size:12px;color:#334155;line-height:1.45;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0">${b.ad_body || ""}</div>${f0}`; box.style.display = "block"; }
   st.innerText = "Sincronizado con MegaPersonals...";
   try{
     const cid = String(Date.now());
@@ -1069,7 +1090,7 @@ document.getElementById("vipLiveRetry").onclick = abrirCapturaDirecta;
 <script>setInterval(() => {
   const box = document.getElementById("tocLiveList");
   if (!box || typeof MIS_BOTS === "undefined" || !Array.isArray(MIS_BOTS) || !MIS_BOTS.length) return;
-  box.innerHTML = MIS_BOTS.map((b, i) => {
+  const _newBox = MIS_BOTS.map((b, i) => {
     return; const pausado = !Boolean(b.activo);
     const nom = b.ad_headline || ("Post #" + String(b.bot_id || i + 1).slice(-4));
     const ms = Math.max(0, Number(b.next_ms || 0) - Date.now());
@@ -1082,7 +1103,7 @@ document.getElementById("vipLiveRetry").onclick = abrirCapturaDirecta;
       <div><b style="font-size:13px;color:#0f172a">${nom}</b><div style="font-size:11.5px;color:#475569;margin-top:2px">${minTxt}</div></div>
       <div style="display:flex;align-items:center;gap:8px">${badge}<button type="button" onclick="vTab(0);if(typeof selBot==='function')selBot(${i})" style="background:#0f172a;color:#fbbf24;border:none;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:800;cursor:pointer">Abrir →</button></div>
     </div>`;
-  }).join("");
+  }).join(""); if (box.innerHTML !== _newBox) box.innerHTML = _newBox;
 }, 1000);</script><script>
 window.vVer = async function(){
   const el = document.getElementById("vVerLn");
@@ -1238,6 +1259,84 @@ setInterval(() => {
     }
   }
 }, 350);
+</script>
+<script>
+setInterval(function() {
+  var box = document.getElementById("tocLiveListClean");
+  if (!box || typeof MIS_BOTS === "undefined" || !Array.isArray(MIS_BOTS) || !MIS_BOTS.length) return;
+  var html = MIS_BOTS.map(function(x, i) {
+    var n = Date.now(), v = Number(x.vence_ms || 0), ven = v > 0 && n >= v, ac = !!x.activo && !ven;
+    var d = Math.floor(Math.max(0, v - n) / 86400000);
+    var st = ven ? "🔴 VENCIDO" : (ac ? "🟢 ACTIVO" : "🟡 PAUSADO");
+    return '<div onclick="IDX=' + i + ';pintarPanel();if(typeof vTab===\'function\')vTab(1);" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;cursor:pointer">' +
+      '<div><b style="color:#0f172a;font-size:13px">' + (x.ad_headline || x.cuenta || x.bot_id) + '</b><div style="font-size:11px;color:#64748b">' + (x.telefono || "") + ' · ' + (ven ? "Sin renta" : d + "d restantes") + '</div></div>' +
+      '<span style="font-size:11px;font-weight:900;color:' + (ac ? "#16a34a" : "#ca8a04") + '">' + st + '</span></div>';
+  }).join("");
+  if (box.innerHTML !== html) box.innerHTML = html;
+}, 1000);
+</script>
+<script>
+(function(){
+  function pintarVistaModal() {
+    var m = document.getElementById("vMod");
+    if (!m) return;
+    var box = document.getElementById("vLiveBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "vLiveBox";
+      box.style.cssText = "margin:12px 0;width:100%;text-align:left";
+      var btn = m.querySelector("button[onclick*='vCap']") || m.querySelector("button:last-of-type");
+      if (btn && btn.parentNode) btn.parentNode.insertBefore(box, btn);
+    }
+    var b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
+    if (!b) return;
+    var ls = String(b.live_shot || "");
+    var foto = (Array.isArray(b.ad_fotos) && b.ad_fotos[0]) ? b.ad_fotos[0] : "";
+    var info = {};
+    if (ls.startsWith("{")) { try { info = JSON.parse(ls); } catch(e){} }
+    var imgHtml = ls.startsWith("data:image")
+      ? '<img src="' + ls + '" style="width:100%;border-radius:10px;border:1px solid rgba(255,255,255,.2);margin-bottom:8px">'
+      : (foto ? '<img src="' + foto + '" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.2);margin-bottom:8px">' : '');
+    box.innerHTML = imgHtml +
+      '<div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px 12px;color:#f8fafc;font-size:12px">' +
+      '<div style="font-weight:900;color:#facc15;margin-bottom:4px">' + (info.title || b.ad_headline || b.cuenta || "Anuncio VIP") + '</div>' +
+      '<div style="color:#cbd5e1;font-size:11px">📍 ' + (info.city || [b.ad_city, b.ad_estado].filter(Boolean).join(", ") || "USA") + ' · 📞 ' + (b.telefono || "-") + '</div>' +
+      '<div style="color:#4ade80;font-size:11px;margin-top:4px;font-weight:700">🕒 ' + (info.pubTime || b.last_pub || "Sincronizado en MegaPersonals") + '</div></div>';
+  }
+  var origVCap = window.vCap;
+  window.vCap = async function() {
+    pintarVistaModal();
+    if (typeof origVCap === "function") await origVCap();
+    pintarVistaModal();
+  };
+})();
+</script>
+<script>
+(function(){
+  function llenarVipLive() {
+    var body = document.getElementById("vipLiveBody");
+    var b = (typeof MIS_BOTS !== "undefined" && MIS_BOTS[IDX]) ? MIS_BOTS[IDX] : null;
+    if (!body || !b) return;
+    body.style.display = "block";
+    var ls = String(b.live_shot || "");
+    var foto = (Array.isArray(b.ad_fotos) && b.ad_fotos[0]) ? b.ad_fotos[0] : "";
+    var info = {};
+    if (ls.startsWith("{")) { try { info = JSON.parse(ls); } catch(e){} }
+    var imgHtml = ls.startsWith("data:image")
+      ? '<img src="' + ls + '" style="width:100%;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:10px">'
+      : (foto ? '<img src="' + foto + '" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:10px">' : '');
+    body.innerHTML = imgHtml +
+      '<div style="font-weight:900;font-size:14px;color:#0f172a;margin-bottom:4px">' + (info.title || b.ad_headline || b.cuenta || "Anuncio VIP") + '</div>' +
+      '<div style="font-size:12px;color:#475569;margin-bottom:6px">📍 ' + (info.city || [b.ad_city, b.ad_estado].filter(Boolean).join(", ") || "USA") + ' · 📞 ' + (b.telefono || "-") + '</div>' +
+      '<div style="font-size:12px;color:#334155;line-height:1.4;margin-bottom:8px">' + (b.ad_body || "") + '</div>' +
+      '<div style="background:#dcfce7;color:#166534;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800">✅ ' + (info.pubTime || b.last_pub || "Sincronizado en vivo con MegaPersonals") + '</div>';
+  }
+  document.addEventListener("click", function(e) {
+    if (e.target && (e.target.id === "vipLiveRetry" || /Captura Real/i.test(e.target.innerText || ""))) {
+      setTimeout(llenarVipLive, 50);
+    }
+  });
+})();
 </script>
 </body>
 </html>
