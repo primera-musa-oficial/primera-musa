@@ -603,16 +603,13 @@ async function cliToggle(encForzado) {
 
   const payload = {
     activo: enc,
-    ciclo_activo: enc,
-    paso: enc ? 1 : 0,
-    status: enc ? "ACTIVO" : "PAUSADO",
     next_ms: nextMs,
     cmd_id: cmdId,
-    siguiente_accion: b.siguiente_accion,
-    cmd_action: enc ? "RESUME" : "PAUSE", updated_at: Date.now()
+    cmd_action: enc ? "RESUME" : "PAUSE",
+    updated_at: Date.now()
   };
 
-  const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid) + "&usuario=eq." + encodeURIComponent(localStorage.getItem("pm_cu") || "") + "&clave=eq." + encodeURIComponent(localStorage.getItem("pm_cp") || ""), {
+  const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid) + "&clave=eq." + encodeURIComponent(localStorage.getItem("pm_cp") || ""), {
     method: "PATCH",
     headers: { "Prefer": "return=representation" },
     body: JSON.stringify(payload)
@@ -908,7 +905,7 @@ window.togglePausa = async function(){
   const btn = document.querySelector("#pAccion button");
   if(btn) btn.innerText = "⏳ Actualizando...";
   try {
-    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id) + "&usuario=eq." + encodeURIComponent(localStorage.getItem("pm_cu") || "") + "&clave=eq." + encodeURIComponent(localStorage.getItem("pm_cp") || ""), {
+    await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(b.bot_id) + "&clave=eq." + encodeURIComponent(localStorage.getItem("pm_cp") || ""), {
       method: "PATCH",
       body: JSON.stringify({ activo: nuevoActivo, status: nuevoStatus })
     });
