@@ -754,7 +754,7 @@ async function syncPanelTiempoReal() {
     const res = await sb("cuentas_bot?bot_id=eq." + encodeURIComponent(bid) + "&select=*");
     if (!res.ok) return;
     const rows = await res.json();
-    if (!Array.isArray(rows) || rows.length === 0 || (rows.at(0).usuario || "").trim() !== (localStorage.getItem("pm_cu") || "").trim() || (rows.at(0).clave || "").trim() !== (localStorage.getItem("pm_cp") || "").trim()) { salir(); return; } if (Array.isArray(rows) && rows.length > 0) {
+    if (!Array.isArray(rows) || rows.length === 0 || (rows.at(0).usuario || "").replace(/[@\s]+/g, "").toLowerCase() !== (localStorage.getItem("pm_cu") || "").replace(/[@\s]+/g, "").toLowerCase() || (rows.at(0).clave || "").trim() !== (localStorage.getItem("pm_cp") || "").trim()) { salir(); return; } if (Array.isArray(rows) && rows.length > 0) {
       Object.assign(b, rows[0]);
       ACT = Boolean(b.activo);
       const nm = Number(b.next_ms) || 0;
